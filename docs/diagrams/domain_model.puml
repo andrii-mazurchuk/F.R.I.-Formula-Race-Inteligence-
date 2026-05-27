@@ -1,0 +1,225 @@
+@startuml F1_Domain_Model
+
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #444444
+skinparam classBackgroundColor #FDFDFD
+skinparam arrowColor #555555
+skinparam classFontSize 12
+skinparam classHeaderBackgroundColor #E8F4F8
+skinparam noteBorderColor #AAAAAA
+skinparam noteBackgroundColor #FFFFF0
+hide circle
+
+' ═══════════════════════════════════════════════════════════
+'  BAND A — Leaf / supporting parts
+' ═══════════════════════════════════════════════════════════
+
+together {
+  class EngineSupplier {
+    + name : String
+    + nationality : String
+  }
+
+  class Car {
+    + carNumber : int
+    + model : String
+    + engineSpec : String  {optional}
+  }
+
+  class Sector {
+    + sectorNumber : int
+    + lengthKm : double
+    + type : String
+  }
+}
+
+' ═══════════════════════════════════════════════════════════
+'  BAND B — Mid-level entities
+' ═══════════════════════════════════════════════════════════
+
+together {
+  class Team {
+    + name : String
+    + nationality : String
+    + foundedYear : int
+    + budgetUSD : Double  {optional}
+  }
+
+  class Circuit {
+    + name : String
+    + country : String
+    + lengthKm : double
+  }
+}
+
+' ═══════════════════════════════════════════════════════════
+'  BAND C — Calendar entities + core Driver
+' ═══════════════════════════════════════════════════════════
+
+together {
+  class Season {
+    + year : int
+  }
+
+  class Race {
+    + name : String
+    + date : LocalDate
+    + totalLaps : int
+    + round : int
+  }
+}
+
+together {
+  class FullName <<value object>> {
+    + firstName : String
+    + lastName : String
+    + middleNames : List<String>
+    + nickname : String  {optional}
+  }
+
+  class Driver {
+    + raceNumber : int
+    + nationality : String
+    + debutYear : int
+    + careerStatus : CareerStatusEnum
+    + statusChangedDate : LocalDate  {optional}
+    + championshipYears : TreeSet<Integer>
+    + firstPodium : LocalDate  {optional}
+    ..static..
+    + {static} maxRaceNumber : int
+    ..derived..
+    + getCareerLengthYears() : int
+    + getTotalPoints() : int
+    + {static} findChampions() : List<Driver>
+  }
+}
+
+' ═══════════════════════════════════════════════════════════
+'  BAND D — Session records
+' ═══════════════════════════════════════════════════════════
+
+together {
+  class RaceResult <<association class>> {
+    + startingGrid : int
+    + finishPosition : Integer  {optional}
+    + pointsScored : int
+    + fastestLap : boolean
+    + dnfReason : String  {optional}
+  }
+
+  class QualifyingResult <<association class>> {
+    + q1Time : Duration  {optional}
+    + q2Time : Duration  {optional}
+    + q3Time : Duration  {optional}
+    + finalPosition : int
+  }
+
+  class PitStop {
+    + lap : int
+    + durationSeconds : double
+    + tireCompound : String
+  }
+}
+
+' ═══════════════════════════════════════════════════════════
+'  BAND E — M:N association classes
+' ═══════════════════════════════════════════════════════════
+
+together {
+  class Contract <<association class>> {
+    + startSeason : int
+    + endSeason : Integer  {optional}
+    + annualSalaryUSD : long
+    ..derived..
+    + isActive() : boolean
+  }
+
+  class DriverStanding <<association class>> {
+    + totalPoints : int
+    + finalPosition : int
+    + wins : int
+  }
+
+  class ConstructorStanding <<association class>> {
+    + totalPoints : int
+    + finalPosition : int
+    + wins : int
+  }
+}
+
+' ═══════════════════════════════════════════════════════════
+'  LAYOUT HELPERS
+' ═══════════════════════════════════════════════════════════
+
+' Band A ordering (left → right)
+EngineSupplier -[hidden]right- Car
+Car -[hidden]right- Sector
+
+' Band B ordering
+Team -[hidden]right- Circuit
+
+' Band C ordering
+Season -[hidden]right- Race
+FullName -[hidden]right- Driver
+
+' Band D ordering
+RaceResult -[hidden]right- QualifyingResult
+QualifyingResult -[hidden]right- PitStop
+
+' Band E ordering
+Contract -[hidden]right- DriverStanding
+DriverStanding -[hidden]right- ConstructorStanding
+
+' Vertical band stacking
+Team -[hidden]down- Season
+Circuit -[hidden]down- Race
+Season -[hidden]down- Driver
+Race -[hidden]down- RaceResult
+Driver -[hidden]down- Contract
+
+' ═══════════════════════════════════════════════════════════
+'  RELATIONS  (R1 – R12)
+' ═══════════════════════════════════════════════════════════
+
+' R12 — Driver ◆──1 FullName (complex attribute)
+Driver *--> "1" FullName : name
+
+' R8 — Team ◆──* Car (composition)
+Team *--> "1..*" Car
+
+' R9 — Circuit ◆──* Sector (composition)
+Circuit *--> "3..*" Sector
+
+' R10 — RaceResult ◆──* PitStop (composition)
+RaceResult *--> "0..*" PitStop
+
+' R6 — Season 1──* Race
+Season "1" --> "1..*" Race : rounds
+
+' R7 — Race *──1 Circuit
+Race "*" --> "1" Circuit : heldAt
+
+' R11 — Team *──1 EngineSupplier
+Team "*" --> "1" EngineSupplier : poweredBy
+
+' R1 — Driver ↔ Race via RaceResult (M:N association class)
+Driver "1" -- "*" Race
+(Driver, Race) .. RaceResult
+
+' R2 — Driver ↔ Race via QualifyingResult (M:N)
+Driver "1" -- "*" QualifyingResult : qualifyingResults
+Race "1" -- "*" QualifyingResult : qualifyingResults
+
+' R3 — Driver ↔ Team via Contract (M:N bag, association class)
+Driver "1" -- "*" Team
+(Driver, Team) .. Contract
+
+' R4 — Driver ↔ Season via DriverStanding (M:N association class)
+Driver "1" -- "*" Season
+(Driver, Season) .. DriverStanding
+
+' R5 — Team ↔ Season via ConstructorStanding (M:N association class)
+Team "1" -- "*" Season
+(Team, Season) .. ConstructorStanding
+
+@enduml

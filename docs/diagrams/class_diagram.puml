@@ -1,0 +1,241 @@
+@startuml FRi_AnalyticalClassDiagram
+title Analytical Class Diagram: FRi — Formula Race Intelligence
+
+skinparam classAttributeIconSize 0
+skinparam classBorderColor #333333
+skinparam classBackgroundColor #FAFAFA
+skinparam arrowColor #444444
+skinparam classFontSize 11
+skinparam classHeaderBackgroundColor #D6EAF8
+skinparam shadowing false
+hide circle
+
+' ═══════════════════════════════════════════════════════════════
+'  ROW 1 — EngineSupplier | Team | Car | Season
+' ═══════════════════════════════════════════════════════════════
+
+together {
+  class EngineSupplier {
+    + name : String
+    + nationality : String
+  }
+
+  class Team {
+    + name : String
+    + nationality : String
+    + foundedYear : Integer
+    + budgetUSD : Real [0..1]
+  }
+
+  class Car {
+    + carNumber : Integer
+    + model : String
+    + engineSpec : String [0..1]
+  }
+
+  class Season {
+    + year : Integer
+  }
+}
+
+' ═══════════════════════════════════════════════════════════════
+'  ROW 2 — Race | Circuit | Sector | Driver
+' ═══════════════════════════════════════════════════════════════
+
+together {
+  class Race {
+    + name : String
+    + date : Date
+    + totalLaps : Integer
+    + round : Integer {unique per season}
+  }
+
+  class Circuit {
+    + name : String
+    + country : String
+    + lengthKm : Real
+  }
+
+  class Sector {
+    + sectorNumber : Integer
+    + lengthKm : Real
+    + type : String
+  }
+
+  class Driver {
+    + raceNumber : Integer {unique}
+    + nationality : String
+    + debutYear : Integer
+    + careerStatus : CareerStatusEnum
+    + statusChangedDate : Date [0..1]
+    + championshipYears : Integer [0..*] {ordered, unique}
+    + firstPodium : Date [0..1]
+    ..
+    + {static} maxRaceNumber : Integer
+    ..derived..
+    + /careerLengthYears : Integer
+    + /totalPoints : Integer
+  }
+}
+
+' ═══════════════════════════════════════════════════════════════
+'  ROW 3 — FullName | CareerStatusEnum | RaceResult | QualifyingResult
+' ═══════════════════════════════════════════════════════════════
+
+together {
+  class FullName <<value object>> {
+    + firstName : String
+    + lastName : String
+    + middleNames : String [0..*] {ordered}
+    + nickname : String [0..1]
+  }
+
+  enum CareerStatusEnum {
+    ACTIVE
+    RESERVE
+    RETIRED
+  }
+
+  class RaceResult <<association class>> {
+    + startingGrid : Integer
+    + finishPosition : Integer [0..1]
+    + dnfReason : String [0..1]
+    + pointsScored : Integer
+    + fastestLap : Boolean
+    note: finishPosition XOR dnfReason
+  }
+
+  class QualifyingResult <<association class>> {
+    + q1Time : Duration [0..1]
+    + q2Time : Duration [0..1]
+    + q3Time : Duration [0..1]
+    + finalPosition : Integer
+  }
+}
+
+' ═══════════════════════════════════════════════════════════════
+'  ROW 4 — PitStop | Contract | DriverStanding | ConstructorStanding
+' ═══════════════════════════════════════════════════════════════
+
+together {
+  class PitStop {
+    + lap : Integer
+    + durationSeconds : Real
+    + tireCompound : String
+  }
+
+  class Contract <<association class>> {
+    + startSeason : Integer
+    + endSeason : Integer [0..1]
+    + annualSalaryUSD : Real
+    ..derived..
+    + /isActive : Boolean
+    note: bag — same (Driver, Team)\npair allowed in multiple eras
+  }
+
+  class DriverStanding <<association class>> {
+    + totalPoints : Integer
+    + finalPosition : Integer
+    + wins : Integer
+  }
+
+  class ConstructorStanding <<association class>> {
+    + totalPoints : Integer
+    + finalPosition : Integer
+    + wins : Integer
+  }
+}
+
+' ═══════════════════════════════════════════════════════════════
+'  GRID SKELETON — hidden arrows only, no real relations
+' ═══════════════════════════════════════════════════════════════
+
+' Row 1 — left to right ordering
+EngineSupplier -[hidden]right- Team
+Team           -[hidden]right- Car
+Car            -[hidden]right- Season
+
+' Row 2 — left to right ordering
+Race    -[hidden]right- Circuit
+Circuit -[hidden]right- Sector
+Sector  -[hidden]right- Driver
+
+' Row 3 — left to right ordering
+FullName         -[hidden]right- CareerStatusEnum
+CareerStatusEnum -[hidden]right- RaceResult
+RaceResult       -[hidden]right- QualifyingResult
+
+' Row 4 — left to right ordering
+PitStop        -[hidden]right- Contract
+Contract       -[hidden]right- DriverStanding
+DriverStanding -[hidden]right- ConstructorStanding
+
+' Column 1 — top to bottom stacking
+EngineSupplier -[hidden]down- Race
+Race           -[hidden]down- FullName
+FullName       -[hidden]down- PitStop
+
+' Column 2 — top to bottom stacking
+Team             -[hidden]down- Circuit
+Circuit          -[hidden]down- CareerStatusEnum
+CareerStatusEnum -[hidden]down- Contract
+
+' Column 3 — top to bottom stacking
+Car        -[hidden]down- Sector
+Sector     -[hidden]down- RaceResult
+RaceResult -[hidden]down- DriverStanding
+
+' Column 4 — top to bottom stacking
+Season           -[hidden]down- Driver
+Driver           -[hidden]down- QualifyingResult
+QualifyingResult -[hidden]down- ConstructorStanding
+
+' ═══════════════════════════════════════════════════════════════
+'  RELATIONS  R1 – R12
+' ═══════════════════════════════════════════════════════════════
+
+' R11 — Team *──1 EngineSupplier  (N:1)
+Team "*" -left-> "1" EngineSupplier : poweredBy
+
+' R8  — Team ◆──1..* Car  (composition, same row → right)
+Team "1" *-right-> "1..*" Car
+
+' R6  — Season 1──1..* Race  (1:N, col4→col1 cross-row)
+Season "1" --> "1..*" Race : rounds
+
+' R7  — Race *──1 Circuit  (N:1, same row → right)
+Race "*" -right-> "1" Circuit : heldAt
+
+' R9  — Circuit ◆──3..* Sector  (composition, same row → right)
+Circuit "1" *-right-> "3..*" Sector
+
+' R12 — Driver ◆──1 FullName  (composition / complex attribute)
+Driver "1" *--> "1" FullName : name
+
+' Driver → CareerStatusEnum  (enum usage)
+Driver -left-> CareerStatusEnum : careerStatus
+
+' R1  — Driver ↔ Race via RaceResult  (M:N, association class notation)
+Driver "1" -- "0..*" Race
+(Driver, Race) .. RaceResult
+
+' R2  — Driver ↔ Race via QualifyingResult  (M:N, second association between same pair)
+Driver "1" -- "0..*" Race
+(Driver, Race) .. QualifyingResult
+
+' R10 — RaceResult ◆──0..* PitStop  (composition)
+RaceResult "1" *-down-> "0..*" PitStop
+
+' R3  — Driver ↔ Team via Contract  (M:N bag — direct arrows, assoc class too far for diamond)
+Contract "*" -up-> "1" Driver
+Contract "*" -up-> "1" Team
+
+' R4  — Driver ↔ Season via DriverStanding  (M:N)
+DriverStanding "*" -up-> "1" Driver
+DriverStanding "*" -up-> "1" Season
+
+' R5  — Team ↔ Season via ConstructorStanding  (M:N)
+ConstructorStanding "*" -up-> "1" Team
+ConstructorStanding "*" -up-> "1" Season
+
+@enduml

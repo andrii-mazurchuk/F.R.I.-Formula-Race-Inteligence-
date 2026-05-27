@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>F1 Race Intelligence Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5;color:#1a1a2e;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── NAV ── */
+.topbar{background:#15151e;padding:0 24px;display:flex;align-items:center;height:54px;gap:32px;flex-shrink:0}
+.logo{color:#e8002d;font-weight:900;font-size:17px;letter-spacing:1px;white-space:nowrap}
+.logo span{color:#fff}
+.tabs{display:flex;gap:2px;height:100%;align-items:center}
+.tab-btn{color:#a0a0b0;background:none;border:none;padding:8px 16px;cursor:pointer;font-size:13px;font-weight:600;border-radius:4px;transition:all .15s}
+.tab-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tab-btn.active{color:#fff;background:#e8002d}
+
+/* ── LAYOUT ── */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.tab-content{display:none;flex:1;overflow:hidden;flex-direction:column}
+.tab-content.active{display:flex}
+.split-pane{display:flex;flex:1;overflow:hidden}
+
+/* ── LIST PANEL ── */
+.list-panel{width:270px;min-width:220px;background:#fff;border-right:1px solid #e2e5ea;display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}
+.list-header{padding:14px 16px;border-bottom:1px solid #e2e5ea;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#888;background:#fafafa}
+.search-wrap{padding:10px 12px;border-bottom:1px solid #e2e5ea}
+.search-wrap input{width:100%;padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;outline:none}
+.search-wrap input:focus{border-color:#e8002d}
+.list-items{overflow-y:auto;flex:1}
+.list-item{padding:11px 16px;cursor:pointer;border-bottom:1px solid #f4f4f4;transition:background .12s}
+.list-item:hover{background:#f8f9fa}
+.list-item.sel{background:#fff5f5;border-left:3px solid #e8002d}
+.li-name{font-weight:600;font-size:13.5px}
+.li-sub{font-size:12px;color:#888;margin-top:3px}
+
+/* ── DETAIL PANEL ── */
+.detail-panel{flex:1;overflow-y:auto;padding:20px;background:#f0f2f5}
+.placeholder{display:flex;align-items:center;justify-content:center;height:100%;color:#bbb;font-size:14px}
+
+/* ── CARDS ── */
+.card{background:#fff;border-radius:10px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card-title{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#999;margin-bottom:12px}
+
+/* ── DRIVER HEADER ── */
+.d-header{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.num-box{width:60px;height:60px;background:#e8002d;color:#fff;font-size:24px;font-weight:900;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.d-name{font-size:22px;font-weight:800}
+.d-meta{color:#666;font-size:13px;margin-top:4px}
+
+/* ── STATS ROW ── */
+.stats-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.stat{background:#f8f9fa;border-radius:8px;padding:10px 14px;text-align:center;min-width:72px}
+.stat-val{font-size:20px;font-weight:800;color:#15151e}
+.stat-lbl{font-size:10px;color:#999;margin-top:2px;text-transform:uppercase;letter-spacing:.4px}
+
+/* ── INNER TABS ── */
+.itabs{display:flex;border-bottom:2px solid #e2e5ea;margin-bottom:14px}
+.itab{padding:7px 14px;cursor:pointer;font-size:13px;font-weight:500;color:#888;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;background:none;transition:all .15s}
+.itab:hover{color:#333}
+.itab.active{color:#e8002d;border-bottom-color:#e8002d}
+.itab-content{display:none}
+.itab-content.active{display:block}
+
+/* ── TABLES ── */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:7px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#999;border-bottom:2px solid #e2e5ea;background:#fafafa;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid #f2f2f2;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbfc}
+
+/* ── BADGES ── */
+.pb{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#f0f0f0;font-weight:700;font-size:11px}
+.p1{background:#FFD700;color:#000}
+.p2{background:#C0C0C0;color:#000}
+.p3{background:#CD7F32;color:#fff}
+.fl{background:#ede9fe;color:#7c3aed;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;display:inline-block}
+.dnf-b{background:#fee2e2;color:#dc2626;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;display:inline-block}
+.champ{background:#fef9c3;border:1px solid #fde047;color:#854d0e;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:600;margin-left:5px}
+.active-badge{color:#16a34a;font-weight:700;font-size:12px}
+.expired-badge{color:#999;font-size:12px}
+
+/* TEAM COLOR BADGES */
+.tb{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700}
+.t1{background:#00D2BE22;color:#009e8e;border:1px solid #00D2BE55}
+.t2{background:#3671C622;color:#2255a4;border:1px solid #3671C655}
+.t3{background:#FF800022;color:#cc6600;border:1px solid #FF800055}
+.t4{background:#E8002D22;color:#b50025;border:1px solid #E8002D55}
+.t5{background:#00665422;color:#004d3d;border:1px solid #00665455}
+
+/* ── SEASON TAB ── */
+.season-bar{padding:16px 20px;background:#fff;border-bottom:1px solid #e2e5ea;display:flex;align-items:center;gap:14px;flex-shrink:0}
+.season-bar h2{font-size:18px;font-weight:800}
+.season-bar select{padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:14px;font-weight:600;outline:none;cursor:pointer}
+.season-grid{flex:1;overflow-y:auto;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
+.race-cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.race-pill{background:#fff;border:1px solid #e2e5ea;border-radius:8px;padding:12px 14px;cursor:pointer;transition:all .15s}
+.race-pill:hover{border-color:#e8002d;box-shadow:0 2px 8px rgba(232,0,45,.1)}
+.rp-round{font-size:10px;color:#999;font-weight:700;text-transform:uppercase}
+.rp-name{font-size:13px;font-weight:700;margin:3px 0}
+.rp-loc{font-size:11px;color:#888}
+.rp-win{font-size:12px;color:#e8002d;font-weight:700;margin-top:5px}
+
+/* ── ANALYTICS TAB ── */
+.a-content{flex:1;overflow-y:auto;padding:20px}
+.a-controls{background:#fff;border-radius:10px;padding:14px 18px;margin-bottom:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.a-controls label{font-size:12px;font-weight:700;color:#777}
+.a-controls select{padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;outline:none;cursor:pointer}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chart-card{background:#fff;border-radius:10px;padding:18px 20px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.chart-card.wide{grid-column:1/-1}
+.chart-card h3{font-size:13px;font-weight:700;margin-bottom:4px}
+.chart-card p{font-size:11px;color:#999;margin-bottom:14px}
+.empty{color:#bbb;font-size:13px;padding:30px;text-align:center}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="logo">F1 <span>Race Intelligence</span></div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('drivers',this)">Drivers</button>
+    <button class="tab-btn" onclick="switchTab('races',this)">Races</button>
+    <button class="tab-btn" onclick="switchTab('seasons',this)">Seasons</button>
+    <button class="tab-btn" onclick="switchTab('teams',this)">Teams</button>
+    <button class="tab-btn" onclick="switchTab('analytics',this)">Analytics</button>
+  </div>
+</nav>
+
+<div class="main">
+
+  <!-- DRIVERS -->
+  <div id="tab-drivers" class="tab-content active">
+    <div class="split-pane">
+      <div class="list-panel">
+        <div class="list-header">Drivers · 2024</div>
+        <div class="search-wrap"><input type="text" placeholder="Search…" oninput="filterDrivers(this.value)"></div>
+        <div class="list-items" id="driver-list"></div>
+      </div>
+      <div class="detail-panel" id="driver-detail"><div class="placeholder">← Select a driver</div></div>
+    </div>
+  </div>
+
+  <!-- RACES -->
+  <div id="tab-races" class="tab-content">
+    <div class="split-pane">
+      <div class="list-panel">
+        <div class="list-header">Races · 2024</div>
+        <div class="list-items" id="race-list"></div>
+      </div>
+      <div class="detail-panel" id="race-detail"><div class="placeholder">← Select a race</div></div>
+    </div>
+  </div>
+
+  <!-- SEASONS -->
+  <div id="tab-seasons" class="tab-content">
+    <div class="season-bar">
+      <h2>Season</h2>
+      <select onchange="renderSeason(this.value)"><option value="2024">2024</option></select>
+    </div>
+    <div class="season-grid" id="season-grid"></div>
+  </div>
+
+  <!-- TEAMS -->
+  <div id="tab-teams" class="tab-content">
+    <div class="split-pane">
+      <div class="list-panel">
+        <div class="list-header">Teams</div>
+        <div class="list-items" id="team-list"></div>
+      </div>
+      <div class="detail-panel" id="team-detail"><div class="placeholder">← Select a team</div></div>
+    </div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div id="tab-analytics" class="tab-content">
+    <div class="a-content">
+      <div class="a-controls">
+        <label>Season</label>
+        <select id="a-season"><option value="2024">2024</option></select>
+        <label style="margin-left:8px">Compare</label>
+        <select id="a-d1" onchange="updateCharts()"></select>
+        <span style="font-size:13px;color:#888">vs</span>
+        <select id="a-d2" onchange="updateCharts()"></select>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card wide">
+          <h3>Points Progression</h3>
+          <p>Cumulative championship points after each round</p>
+          <canvas id="c-prog" height="90"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Grid → Finish Delta</h3>
+          <p>Positions gained (+) or lost (−) per race</p>
+          <canvas id="c-delta" height="160"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Constructor Standings</h3>
+          <p>Points after 5 rounds · 2024</p>
+          <canvas id="c-const" height="160"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════ DATA ═══════════
+
+const DRIVERS = [
+  {id:1,num:44,first:'Lewis',last:'Hamilton',nat:'British',debut:2007,titles:[2008,2014,2015,2016,2017,2018,2019],tid:1},
+  {id:2,num:1,first:'Max',last:'Verstappen',nat:'Dutch',debut:2015,titles:[2021,2022,2023],tid:2},
+  {id:3,num:4,first:'Lando',last:'Norris',nat:'British',debut:2019,titles:[],tid:3},
+  {id:4,num:16,first:'Charles',last:'Leclerc',nat:'Monégasque',debut:2018,titles:[],tid:4},
+  {id:5,num:55,first:'Carlos',last:'Sainz',nat:'Spanish',debut:2015,titles:[],tid:4},
+  {id:6,num:63,first:'George',last:'Russell',nat:'British',debut:2019,titles:[],tid:1},
+  {id:7,num:14,first:'Fernando',last:'Alonso',nat:'Spanish',debut:2001,titles:[2005,2006],tid:5},
+  {id:8,num:81,first:'Oscar',last:'Piastri',nat:'Australian',debut:2023,titles:[],tid:3}
+];
+
+const TEAMS = [
+  {id:1,name:'Mercedes-AMG Petronas',nat:'German',founded:2010,engine:'Mercedes HPP'},
+  {id:2,name:'Oracle Red Bull Racing',nat:'Austrian',founded:2005,engine:'Honda RBPTH002'},
+  {id:3,name:'McLaren F1 Team',nat:'British',founded:1966,engine:'Mercedes HPP'},
+  {id:4,name:'Scuderia Ferrari',nat:'Italian',founded:1950,engine:'Ferrari 066/12'},
+  {id:5,name:'Aston Martin Aramco',nat:'British',founded:2018,engine:'Mercedes HPP'}
+];
+
+const CIRCUITS = [
+  {id:1,name:'Bahrain International Circuit',country:'Bahrain',km:5.412},
+  {id:2,name:'Jeddah Corniche Circuit',country:'Saudi Arabia',km:6.174},
+  {id:3,name:'Albert Park Circuit',country:'Australia',km:5.278},
+  {id:4,name:'Suzuka International Racing Course',country:'Japan',km:5.807},
+  {id:5,name:'Shanghai International Circuit',country:'China',km:5.451}
+];
+
+const RACES = [
+  {id:1,year:2024,name:'Bahrain Grand Prix',cid:1,date:'2024-03-02',laps:57,round:1},
+  {id:2,year:2024,name:'Saudi Arabian Grand Prix',cid:2,date:'2024-03-09',laps:50,round:2},
+  {id:3,year:2024,name:'Australian Grand Prix',cid:3,date:'2024-03-24',laps:58,round:3},
+  {id:4,year:2024,name:'Japanese Grand Prix',cid:4,date:'2024-04-07',laps:53,round:4},
+  {id:5,year:2024,name:'Chinese Grand Prix',cid:5,date:'2024-04-21',laps:56,round:5}
+];
+
+const RR = [
+  // Bahrain
+  {did:2,rid:1,grid:1,fin:1,pts:25,fl:false,dnf:null},
+  {did:5,rid:1,grid:3,fin:2,pts:18,fl:false,dnf:null},
+  {did:4,rid:1,grid:2,fin:3,pts:15,fl:true ,dnf:null},
+  {did:3,rid:1,grid:5,fin:4,pts:12,fl:false,dnf:null},
+  {did:1,rid:1,grid:6,fin:5,pts:10,fl:false,dnf:null},
+  {did:6,rid:1,grid:4,fin:6,pts:8 ,fl:false,dnf:null},
+  // Saudi Arabia
+  {did:2,rid:2,grid:1,fin:1,pts:25,fl:false,dnf:null},
+  {did:4,rid:2,grid:2,fin:2,pts:18,fl:false,dnf:null},
+  {did:5,rid:2,grid:4,fin:3,pts:15,fl:false,dnf:null},
+  {did:6,rid:2,grid:3,fin:4,pts:12,fl:false,dnf:null},
+  {did:1,rid:2,grid:5,fin:5,pts:10,fl:true ,dnf:null},
+  {did:3,rid:2,grid:6,fin:6,pts:8 ,fl:false,dnf:null},
+  // Australia
+  {did:5,rid:3,grid:3,fin:1,pts:25,fl:false,dnf:null},
+  {did:4,rid:3,grid:2,fin:2,pts:18,fl:false,dnf:null},
+  {did:3,rid:3,grid:4,fin:3,pts:15,fl:false,dnf:null},
+  {did:8,rid:3,grid:6,fin:4,pts:12,fl:false,dnf:null},
+  {did:7,rid:3,grid:5,fin:5,pts:10,fl:false,dnf:null},
+  {did:2,rid:3,grid:1,fin:null,pts:0,fl:false,dnf:'Engine failure'},
+  // Japan
+  {did:2,rid:4,grid:1,fin:1,pts:25,fl:true ,dnf:null},
+  {did:4,rid:4,grid:2,fin:2,pts:18,fl:false,dnf:null},
+  {did:3,rid:4,grid:3,fin:3,pts:15,fl:false,dnf:null},
+  {did:1,rid:4,grid:5,fin:4,pts:12,fl:false,dnf:null},
+  {did:6,rid:4,grid:4,fin:5,pts:10,fl:false,dnf:null},
+  // China
+  {did:2,rid:5,grid:2,fin:1,pts:26,fl:true ,dnf:null},
+  {did:3,rid:5,grid:3,fin:2,pts:18,fl:false,dnf:null},
+  {did:4,rid:5,grid:4,fin:3,pts:15,fl:false,dnf:null},
+  {did:5,rid:5,grid:5,fin:4,pts:12,fl:false,dnf:null},
+  {did:1,rid:5,grid:6,fin:5,pts:10,fl:false,dnf:null}
+];
+
+const QR = [
+  {did:2,rid:1,q1:'1:29.4',q2:'1:28.8',q3:'1:29.179',pos:1},
+  {did:4,rid:1,q1:'1:29.6',q2:'1:29.1',q3:'1:29.407',pos:2},
+  {did:5,rid:1,q1:'1:29.8',q2:'1:29.3',q3:'1:29.629',pos:3},
+  {did:6,rid:1,q1:'1:30.1',q2:'1:29.5',q3:'1:29.873',pos:4},
+  {did:3,rid:1,q1:'1:30.2',q2:'1:29.7',q3:'1:29.921',pos:5},
+  {did:1,rid:1,q1:'1:30.3',q2:'1:29.9',q3:'1:30.010',pos:6},
+  {did:2,rid:4,q1:'1:29.1',q2:'1:28.5',q3:'1:28.197',pos:1},
+  {did:4,rid:4,q1:'1:29.3',q2:'1:28.7',q3:'1:28.441',pos:2},
+  {did:3,rid:4,q1:'1:29.5',q2:'1:28.9',q3:'1:28.680',pos:3},
+  {did:6,rid:4,q1:'1:29.7',q2:'1:29.2',q3:'1:28.901',pos:4},
+  {did:1,rid:4,q1:'1:29.9',q2:'1:29.4',q3:'1:29.103',pos:5}
+];
+
+const CONTRACTS = [
+  {did:1,tid:1,from:2013,to:2024,sal:55000000},
+  {did:2,tid:2,from:2023,to:null,sal:60000000},
+  {did:3,tid:3,from:2019,to:null,sal:20000000},
+  {did:4,tid:4,from:2019,to:null,sal:12000000},
+  {did:5,tid:4,from:2021,to:2024,sal:10000000},
+  {did:6,tid:1,from:2022,to:null,sal:15000000},
+  {did:7,tid:5,from:2023,to:null,sal:20000000},
+  {did:8,tid:3,from:2023,to:null,sal:8000000}
+];
+
+const DS = [
+  {did:2,pts:101,pos:1,wins:4},{did:4,pts:83,pos:2,wins:0},
+  {did:5,pts:70,pos:3,wins:1},{did:3,pts:68,pos:4,wins:0},
+  {did:1,pts:50,pos:5,wins:0},{did:6,pts:30,pos:6,wins:0},
+  {did:8,pts:12,pos:7,wins:0},{did:7,pts:10,pos:8,wins:0}
+];
+
+const CS = [
+  {tid:4,pts:153,pos:1,wins:1},{tid:2,pts:126,pos:2,wins:4},
+  {tid:3,pts:80, pos:3,wins:0},{tid:1,pts:80, pos:4,wins:0},
+  {tid:5,pts:10, pos:5,wins:0}
+];
+
+// ═══════════ HELPERS ═══════════
+
+const D = id => DRIVERS.find(d=>d.id===id);
+const T = id => TEAMS.find(t=>t.id===id);
+const C = id => CIRCUITS.find(c=>c.id===id);
+const R = id => RACES.find(r=>r.id===id);
+const dname = id => { const d=D(id); return d.first+' '+d.last; };
+const tname = id => T(id)?.name||'—';
+const tshort = id => tname(id).split(' ').at(-1);
+const tc = id => `t${id}`;
+const pc = p => p===1?'p1':p===2?'p2':p===3?'p3':'';
+const pbadge = p => `<span class="pb ${pc(p)}">${p}</span>`;
+const sal = n => '$'+(n/1e6).toFixed(0)+'M / yr';
+const totalPts = did => RR.filter(r=>r.did===did).reduce((s,r)=>s+r.pts,0);
+const wins = did => RR.filter(r=>r.did===did&&r.fin===1).length;
+const podiums = did => RR.filter(r=>r.did===did&&r.fin!=null&&r.fin<=3).length;
+const fls = did => RR.filter(r=>r.did===did&&r.fl).length;
+
+// ═══════════ TABS ═══════════
+
+let chartsReady = false;
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if (name==='analytics' && !chartsReady) { setTimeout(initCharts,60); chartsReady=true; }
+  if (name==='seasons') renderSeason('2024');
+}
+
+function switchITab(cardId, name, btn) {
+  document.querySelectorAll('#'+cardId+' .itab-content').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('#'+cardId+' .itab').forEach(e=>e.classList.remove('active'));
+  document.getElementById(cardId+'-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ═══════════ DRIVERS TAB ═══════════
+
+function renderDriverList(filter='') {
+  const f = filter.toLowerCase();
+  document.getElementById('driver-list').innerHTML = DRIVERS
+    .filter(d=>(d.first+' '+d.last+d.nat).toLowerCase().includes(f))
+    .map(d=>`
+      <div class="list-item" id="dli-${d.id}" onclick="selDriver(${d.id})">
+        <div class="li-name">#${d.num} ${d.first} ${d.last}${d.titles.length?`<span class="champ">★ ${d.titles.length}×</span>`:''}</div>
+        <div class="li-sub">${d.nat} · <span class="tb ${tc(d.tid)}">${tshort(d.tid)}</span></div>
+      </div>`).join('');
+}
+
+function filterDrivers(v){ renderDriverList(v); }
+
+function selDriver(id) {
+  document.querySelectorAll('#driver-list .list-item').forEach(e=>e.classList.remove('sel'));
+  const el=document.getElementById('dli-'+id);
+  if(el){el.classList.add('sel');el.scrollIntoView({block:'nearest'});}
+  renderDriverDetail(id);
+}
+
+function renderDriverDetail(id) {
+  const d=D(id), t=T(d.tid);
+  const res=RR.filter(r=>r.did===id).sort((a,b)=>a.rid-b.rid);
+  const qres=QR.filter(q=>q.did===id);
+  const cont=CONTRACTS.filter(c=>c.did===id);
+
+  const statsHtml=`<div class="stats-row">
+    <div class="stat"><div class="stat-val">${totalPts(id)}</div><div class="stat-lbl">Points</div></div>
+    <div class="stat"><div class="stat-val">${wins(id)}</div><div class="stat-lbl">Wins</div></div>
+    <div class="stat"><div class="stat-val">${podiums(id)}</div><div class="stat-lbl">Podiums</div></div>
+    <div class="stat"><div class="stat-val">${fls(id)}</div><div class="stat-lbl">Fastest Laps</div></div>
+    <div class="stat"><div class="stat-val">${d.titles.length}</div><div class="stat-lbl">Titles</div></div>
+    <div class="stat"><div class="stat-val">${2024-d.debut}</div><div class="stat-lbl">Career Yrs</div></div>
+  </div>`;
+
+  const raceRows=res.length===0?'<div class="empty">No results</div>':`<table>
+    <thead><tr><th>Race</th><th>Circuit</th><th>Grid</th><th>Finish</th><th>Pts</th><th></th></tr></thead>
+    <tbody>${res.map(r=>{
+      const rc=R(r.rid),ci=C(rc.cid);
+      return `<tr>
+        <td><strong>R${rc.round}</strong> ${rc.name.replace(' Grand Prix',' GP')}</td>
+        <td>${ci.country}</td>
+        <td>${pbadge(r.grid)}</td>
+        <td>${r.fin?pbadge(r.fin):'<span class="dnf-b">DNF</span>'}</td>
+        <td><strong>${r.pts}</strong></td>
+        <td>${r.fl?'<span class="fl">FL</span>':''}${r.dnf?`<span class="dnf-b" title="${r.dnf}">DNF</span>`:''}</td>
+      </tr>`;
+    }).join('')}</tbody></table>`;
+
+  const qualRows=qres.length===0?'<div class="empty">No qualifying data</div>':`<table>
+    <thead><tr><th>Race</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Pos</th></tr></thead>
+    <tbody>${qres.map(q=>{
+      const rc=R(q.rid);
+      return `<tr>
+        <td>R${rc.round} ${rc.name.replace(' Grand Prix',' GP')}</td>
+        <td>${q.q1||'—'}</td><td>${q.q2||'—'}</td><td>${q.q3||'—'}</td>
+        <td>${pbadge(q.pos)}</td>
+      </tr>`;
+    }).join('')}</tbody></table>`;
+
+  const contRows=`<table>
+    <thead><tr><th>Team</th><th>From</th><th>To</th><th>Salary</th><th>Status</th></tr></thead>
+    <tbody>${cont.map(c=>{
+      const tm=T(c.tid),active=!c.to||c.to>=2024;
+      return `<tr>
+        <td><span class="tb ${tc(c.tid)}">${tshort(c.tid)}</span> ${tm.name}</td>
+        <td>${c.from}</td><td>${c.to||'present'}</td><td>${sal(c.sal)}</td>
+        <td><span class="${active?'active-badge':'expired-badge'}">${active?'Active':'Expired'}</span></td>
+      </tr>`;
+    }).join('')}</tbody></table>`;
+
+  document.getElementById('driver-detail').innerHTML=`
+    <div class="card">
+      <div class="d-header">
+        <div class="num-box">${d.num}</div>
+        <div>
+          <div class="d-name">${d.first} ${d.last}</div>
+          <div class="d-meta">${d.nat} · Debut ${d.debut} · <span class="tb ${tc(d.tid)}">${t.name}</span></div>
+          ${d.titles.length?`<div style="margin-top:6px;font-size:12px;color:#888">🏆 ${d.titles.join(', ')}</div>`:''}
+        </div>
+      </div>
+      ${statsHtml}
+    </div>
+    <div class="card" id="dc">
+      <div class="itabs">
+        <button class="itab active" onclick="switchITab('dc','rh',this)">Race History</button>
+        <button class="itab" onclick="switchITab('dc','qr',this)">Qualifying</button>
+        <button class="itab" onclick="switchITab('dc','ct',this)">Contracts</button>
+      </div>
+      <div class="itab-content active" id="dc-rh">${raceRows}</div>
+      <div class="itab-content" id="dc-qr">${qualRows}</div>
+      <div class="itab-content" id="dc-ct">${contRows}</div>
+    </div>`;
+}
+
+// ═══════════ RACES TAB ═══════════
+
+function renderRaceList() {
+  document.getElementById('race-list').innerHTML=RACES.map(r=>{
+    const ci=C(r.cid);
+    return `<div class="list-item" id="rli-${r.id}" onclick="selRace(${r.id})">
+      <div class="li-name">R${r.round} · ${r.name.replace(' Grand Prix',' GP')}</div>
+      <div class="li-sub">${r.date} · ${ci.country}</div>
+    </div>`;
+  }).join('');
+}
+
+function selRace(id) {
+  document.querySelectorAll('#race-list .list-item').forEach(e=>e.classList.remove('sel'));
+  const el=document.getElementById('rli-'+id);
+  if(el){el.classList.add('sel');el.scrollIntoView({block:'nearest'});}
+  renderRaceDetail(id);
+}
+
+function renderRaceDetail(id) {
+  const r=R(id),ci=C(r.cid);
+  const res=RR.filter(x=>x.rid===id).sort((a,b)=>{
+    if(a.fin===null)return 1;if(b.fin===null)return -1;return a.fin-b.fin;
+  });
+  const qres=QR.filter(q=>q.rid===id).sort((a,b)=>a.pos-b.pos);
+
+  const resRows=`<table>
+    <thead><tr><th>Pos</th><th>Driver</th><th>Team</th><th>Grid</th><th>Pts</th><th></th></tr></thead>
+    <tbody>${res.map(x=>{
+      const d=D(x.did);
+      return `<tr>
+        <td>${x.fin?pbadge(x.fin):'<span class="dnf-b">DNF</span>'}</td>
+        <td><strong>#${d.num}</strong> ${d.first} ${d.last}</td>
+        <td><span class="tb ${tc(d.tid)}">${tshort(d.tid)}</span></td>
+        <td>${pbadge(x.grid)}</td>
+        <td><strong>${x.pts}</strong></td>
+        <td>${x.fl?'<span class="fl">FL</span>':''}${x.dnf?`<span class="dnf-b" title="${x.dnf}">DNF</span>`:''}</td>
+      </tr>`;
+    }).join('')}</tbody></table>`;
+
+  const qualRows=qres.length===0?'<div class="empty">No qualifying data</div>':`<table>
+    <thead><tr><th>Pos</th><th>Driver</th><th>Q1</th><th>Q2</th><th>Q3</th></tr></thead>
+    <tbody>${qres.map(q=>{
+      const d=D(q.did);
+      return `<tr>
+        <td>${pbadge(q.pos)}</td>
+        <td>#${d.num} ${d.first} ${d.last}</td>
+        <td>${q.q1||'—'}</td><td>${q.q2||'—'}</td><td>${q.q3||'—'}</td>
+      </tr>`;
+    }).join('')}</tbody></table>`;
+
+  document.getElementById('race-detail').innerHTML=`
+    <div class="card">
+      <div style="margin-bottom:12px">
+        <div style="font-size:20px;font-weight:800">${r.name}</div>
+        <div style="color:#666;font-size:13px;margin-top:5px">${ci.name} · ${ci.country} · ${r.date}</div>
+        <div style="color:#999;font-size:12px;margin-top:3px">Round ${r.round} · ${r.laps} laps · ${ci.km} km</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><div class="stat-val">${res.length}</div><div class="stat-lbl">Starters</div></div>
+        <div class="stat"><div class="stat-val">${res.filter(x=>x.dnf).length}</div><div class="stat-lbl">DNFs</div></div>
+        <div class="stat"><div class="stat-val">${res.filter(x=>x.fl).map(x=>D(x.did).last)[0]||'—'}</div><div class="stat-lbl">Fastest Lap</div></div>
+      </div>
+    </div>
+    <div class="card" id="rc">
+      <div class="itabs">
+        <button class="itab active" onclick="switchITab('rc','res',this)">Results</button>
+        <button class="itab" onclick="switchITab('rc','qual',this)">Qualifying</button>
+      </div>
+      <div class="itab-content active" id="rc-res">${resRows}</div>
+      <div class="itab-content" id="rc-qual">${qualRows}</div>
+    </div>`;
+}
+
+// ═══════════ SEASONS TAB ═══════════
+
+function renderSeason(yr) {
+  const dStandings=DS.sort((a,b)=>a.pos-b.pos);
+  const cStandings=CS.sort((a,b)=>a.pos-b.pos);
+
+  const dRows=dStandings.map(s=>{
+    const d=D(s.did);
+    return `<tr>
+      <td>${pbadge(s.pos)}</td>
+      <td>#${d.num} ${d.first} ${d.last}</td>
+      <td><span class="tb ${tc(d.tid)}">${tshort(d.tid)}</span></td>
+      <td>${s.wins}</td><td><strong>${s.pts}</strong></td>
+    </tr>`;
+  }).join('');
+
+  const cRows=cStandings.map(s=>{
+    const t=T(s.tid);
+    return `<tr>
+      <td>${pbadge(s.pos)}</td>
+      <td><span class="tb ${tc(s.tid)}">${tshort(s.tid)}</span> ${t.name}</td>
+      <td>${t.engine}</td>
+      <td>${s.wins}</td><td><strong>${s.pts}</strong></td>
+    </tr>`;
+  }).join('');
+
+  const calendar=RACES.map(r=>{
+    const ci=C(r.cid);
+    const w=RR.find(x=>x.rid===r.id&&x.fin===1);
+    const wd=w?D(w.did):null;
+    return `<div class="race-pill" onclick="goRace(${r.id})">
+      <div class="rp-round">Round ${r.round} · ${r.date}</div>
+      <div class="rp-name">${r.name.replace(' Grand Prix',' GP')}</div>
+      <div class="rp-loc">${ci.name}</div>
+      ${wd?`<div class="rp-win">🏆 ${wd.first} ${wd.last}</div>`:''}
+    </div>`;
+  }).join('');
+
+  document.getElementById('season-grid').innerHTML=`
+    <div class="card">
+      <div class="card-title">Driver Championship</div>
+      <table><thead><tr><th>Pos</th><th>Driver</th><th>Team</th><th>Wins</th><th>Points</th></tr></thead>
+      <tbody>${dRows}</tbody></table>
+    </div>
+    <div class="card">
+      <div class="card-title">Constructor Championship</div>
+      <table><thead><tr><th>Pos</th><th>Team</th><th>Engine</th><th>Wins</th><th>Points</th></tr></thead>
+      <tbody>${cRows}</tbody></table>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <div class="card-title">Race Calendar</div>
+      <div class="race-cal">${calendar}</div>
+    </div>`;
+}
+
+function goRace(id) {
+  document.querySelectorAll('.tab-btn').forEach(e=>e.classList.remove('active'));
+  document.querySelector('[onclick*="switchTab(\'races\'"]').classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-races').classList.add('active');
+  setTimeout(()=>selRace(id),20);
+}
+
+// ═══════════ TEAMS TAB ═══════════
+
+function renderTeamList() {
+  document.getElementById('team-list').innerHTML=TEAMS.map(t=>`
+    <div class="list-item" id="tli-${t.id}" onclick="selTeam(${t.id})">
+      <div class="li-name"><span class="tb ${tc(t.id)}">●</span> ${t.name}</div>
+      <div class="li-sub">${t.nat} · Est. ${t.founded}</div>
+    </div>`).join('');
+}
+
+function selTeam(id) {
+  document.querySelectorAll('#team-list .list-item').forEach(e=>e.classList.remove('sel'));
+  const el=document.getElementById('tli-'+id);
+  if(el){el.classList.add('sel');el.scrollIntoView({block:'nearest'});}
+  renderTeamDetail(id);
+}
+
+function renderTeamDetail(id) {
+  const t=T(id);
+  const cst=CS.find(s=>s.tid===id);
+  const active=DRIVERS.filter(d=>d.tid===id);
+  const hist=CONTRACTS.filter(c=>c.tid===id).sort((a,b)=>a.from-b.from);
+
+  const histRows=hist.map(c=>{
+    const d=D(c.did),act=!c.to||c.to>=2024;
+    return `<tr>
+      <td>#${d.num} ${d.first} ${d.last}</td>
+      <td>${c.from}</td><td>${c.to||'present'}</td><td>${sal(c.sal)}</td>
+      <td><span class="${act?'active-badge':'expired-badge'}">${act?'Active':'Expired'}</span></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('team-detail').innerHTML=`
+    <div class="card">
+      <div style="margin-bottom:14px">
+        <div style="font-size:20px;font-weight:800">${t.name}</div>
+        <div style="color:#666;font-size:13px;margin-top:5px">${t.nat} · Founded ${t.founded} · Engine: ${t.engine}</div>
+      </div>
+      ${cst?`<div class="stats-row">
+        <div class="stat"><div class="stat-val">${cst.pos}</div><div class="stat-lbl">Position</div></div>
+        <div class="stat"><div class="stat-val">${cst.pts}</div><div class="stat-lbl">Points</div></div>
+        <div class="stat"><div class="stat-val">${cst.wins}</div><div class="stat-lbl">Wins</div></div>
+      </div>`:''}
+    </div>
+    <div class="card">
+      <div class="card-title">2024 Drivers</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        ${active.map(d=>`<div style="background:#f8f9fa;padding:10px 14px;border-radius:8px;cursor:pointer"
+          onclick="goDriver(${d.id})">
+          <div style="font-weight:900;font-size:20px;color:#e8002d">#${d.num}</div>
+          <div style="font-weight:600;font-size:13px">${d.first} ${d.last}</div>
+          <div style="font-size:11px;color:#888">${d.nat}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Driver Contract History</div>
+      <table><thead><tr><th>Driver</th><th>From</th><th>To</th><th>Salary</th><th>Status</th></tr></thead>
+      <tbody>${histRows}</tbody></table>
+    </div>`;
+}
+
+function goDriver(id) {
+  document.querySelectorAll('.tab-btn').forEach(e=>e.classList.remove('active'));
+  document.querySelector('[onclick*="switchTab(\'drivers\'"]').classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-drivers').classList.add('active');
+  setTimeout(()=>selDriver(id),20);
+}
+
+// ═══════════ ANALYTICS TAB ═══════════
+
+const DCOL={1:'#00D2BE',2:'#3671C6',3:'#FF8000',4:'#E8002D',5:'#E8A020',6:'#00D2BE',7:'#006654',8:'#FF8000'};
+let charts={};
+
+function initAnalyticsSelectors() {
+  ['a-d1','a-d2'].forEach(sid=>{
+    document.getElementById(sid).innerHTML=DRIVERS.map(d=>`<option value="${d.id}">${d.first} ${d.last}</option>`).join('');
+  });
+  document.getElementById('a-d1').value='2';
+  document.getElementById('a-d2').value='3';
+}
+
+function cumPts(did) {
+  let tot=0;
+  return RACES.sort((a,b)=>a.round-b.round).map(r=>{
+    const res=RR.find(x=>x.did===did&&x.rid===r.id);
+    tot+=res?res.pts:0; return tot;
+  });
+}
+
+function delta(did) {
+  return RACES.sort((a,b)=>a.round-b.round).map(r=>{
+    const res=RR.find(x=>x.did===did&&x.rid===r.id);
+    if(!res||res.fin===null)return 0;
+    return res.grid-res.fin;
+  });
+}
+
+function initCharts() {
+  initAnalyticsSelectors();
+  updateCharts();
+}
+
+function updateCharts() {
+  const d1=parseInt(document.getElementById('a-d1').value);
+  const d2=parseInt(document.getElementById('a-d2').value);
+  const labels=RACES.sort((a,b)=>a.round-b.round).map(r=>`R${r.round}`);
+
+  Object.values(charts).forEach(c=>c.destroy());
+  charts={};
+
+  charts.prog=new Chart(document.getElementById('c-prog'),{
+    type:'line',
+    data:{labels,datasets:[
+      {label:dname(d1),data:cumPts(d1),borderColor:DCOL[d1],borderWidth:3,pointRadius:5,tension:.3,fill:false,backgroundColor:DCOL[d1]+'22'},
+      {label:dname(d2),data:cumPts(d2),borderColor:DCOL[d2],borderWidth:3,pointRadius:5,tension:.3,fill:false,backgroundColor:DCOL[d2]+'22'}
+    ]},
+    options:{responsive:true,plugins:{legend:{position:'top'}},
+      scales:{y:{beginAtZero:true,title:{display:true,text:'Cumulative Points'}},
+              x:{title:{display:true,text:'Round'}}}}
+  });
+
+  const d1delta=delta(d1), d2delta=delta(d2);
+  charts.delta=new Chart(document.getElementById('c-delta'),{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:dname(d1),data:d1delta,backgroundColor:d1delta.map(v=>v>=0?DCOL[d1]+'cc':'#dc262666'),borderRadius:4},
+      {label:dname(d2),data:d2delta,backgroundColor:d2delta.map(v=>v>=0?DCOL[d2]+'cc':'#dc262666'),borderRadius:4}
+    ]},
+    options:{responsive:true,plugins:{legend:{position:'top'}},
+      scales:{y:{title:{display:true,text:'Positions gained / lost'}}}}
+  });
+
+  const cSorted=CS.sort((a,b)=>b.pts-a.pts);
+  charts.const=new Chart(document.getElementById('c-const'),{
+    type:'bar',
+    data:{
+      labels:cSorted.map(s=>tshort(s.tid)),
+      datasets:[{
+        label:'Points',
+        data:cSorted.map(s=>s.pts),
+        backgroundColor:cSorted.map(s=>({1:'#00D2BE',2:'#3671C6',3:'#FF8000',4:'#E8002D',5:'#006654'})[s.tid]+'cc'),
+        borderRadius:6
+      }]
+    },
+    options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},
+      scales:{x:{beginAtZero:true,title:{display:true,text:'Points'}}}}
+  });
+}
+
+// ═══════════ INIT ═══════════
+
+renderDriverList();
+renderRaceList();
+renderTeamList();
+</script>
+</body>
+</html>

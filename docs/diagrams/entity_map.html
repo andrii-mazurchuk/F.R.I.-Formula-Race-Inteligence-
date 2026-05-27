@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>FRi — Entity Map</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.29.2/cytoscape.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0d0d0d;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    display: flex; flex-direction: column;
+    height: 100vh; overflow: hidden; color: #e0e0e0;
+  }
+
+  #topbar {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 8px 16px; background: #141414;
+    border-bottom: 1px solid #222; flex-shrink: 0; gap: 12px; flex-wrap: wrap;
+  }
+  #topbar h1 { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; padding-top: 2px; }
+  #topbar h1 span { color: #e10600; }
+
+  .legends { display: flex; flex-direction: column; gap: 4px; }
+  .legend { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .legend-label { font-size: 9px; color: #333; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+  .legend-item { display: flex; align-items: center; gap: 4px; font-size: 10px; color: #666; }
+  .legend-dot { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+  .dot-core      { background: #2563eb; }
+  .dot-assoc     { background: #d97706; }
+  .dot-comp      { background: #16a34a; }
+  .dot-value     { background: #9333ea; }
+  .dot-extended  { background: #374151; border: 1px dashed #6b7280; }
+  .dot-abstract  { background: #4338ca; }
+  .dot-interface { background: #059669; }
+  .dot-dynamic   { background: #be123c; }
+  .dot-roledata  { background: #c2410c; }
+  .dot-aspect    { background: #0e7490; }
+
+  .legend-edge { display: flex; align-items: center; gap: 4px; font-size: 10px; color: #666; }
+  .edge-line { width: 22px; height: 2px; flex-shrink: 0; }
+  .edge-solid-blue  { background: #3b82f6; }
+  .edge-solid-green { background: #22c55e; }
+  .edge-dash-indigo { background: repeating-linear-gradient(90deg,#6366f1 0,#6366f1 4px,transparent 4px,transparent 7px); }
+  .edge-dash-teal   { background: repeating-linear-gradient(90deg,#10b981 0,#10b981 4px,transparent 4px,transparent 7px); }
+  .edge-dash-cyan   { background: repeating-linear-gradient(90deg,#06b6d4 0,#06b6d4 4px,transparent 4px,transparent 7px); }
+  .edge-dash-orange { background: repeating-linear-gradient(90deg,#f97316 0,#f97316 4px,transparent 4px,transparent 7px); }
+
+  .controls { display: flex; gap: 5px; flex-shrink: 0; padding-top: 2px; }
+  .controls button {
+    background: #1e1e1e; border: 1px solid #2e2e2e; color: #bbb;
+    font-size: 11px; padding: 4px 9px; border-radius: 4px;
+    cursor: pointer; transition: background 0.15s; white-space: nowrap;
+  }
+  .controls button:hover { background: #2a2a2a; color: #fff; }
+  .hint { font-size: 9px; color: #2a2a2a; white-space: nowrap; padding-top: 6px; }
+
+  #main { display: flex; flex: 1; overflow: hidden; }
+  #cy { flex: 1; background: #0d0d0d; }
+
+  #sidebar {
+    width: 260px; background: #111; border-left: 1px solid #1e1e1e;
+    overflow-y: auto; flex-shrink: 0; display: flex; flex-direction: column;
+  }
+  #sb-empty { padding: 20px 14px; font-size: 11px; color: #2a2a2a; line-height: 1.8; }
+  #sb-content { display: none; flex-direction: column; }
+
+  #sb-header { padding: 10px 14px 8px; border-bottom: 1px solid #1e1e1e; }
+  #sb-name { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+  #sb-parent { font-size: 9px; color: #444; margin-bottom: 4px; font-family: 'Consolas', monospace; }
+  #sb-badge { display: inline-block; font-size: 9px; padding: 2px 6px; border-radius: 10px; font-weight: 600; letter-spacing: 0.4px; }
+
+  #sb-attrs, #sb-methods, #sb-rels { padding: 8px 14px; }
+  #sb-attrs h3, #sb-methods h3, #sb-rels h3 {
+    font-size: 9px; text-transform: uppercase; letter-spacing: 0.9px;
+    color: #2a2a2a; margin-bottom: 5px;
+  }
+  .attr-row { padding: 3px 0; border-bottom: 1px solid #171717; }
+  .attr-row:last-child { border-bottom: none; }
+  .attr-name { font-size: 10px; font-weight: 600; color: #ccc; font-family: 'Consolas', monospace; }
+  .attr-type { font-size: 9px; color: #444; font-family: 'Consolas', monospace; }
+  .attr-note { font-size: 9px; color: #2f2f2f; font-style: italic; margin-top: 1px; }
+  .method-row { padding: 3px 0; border-bottom: 1px solid #171717; }
+  .method-row:last-child { border-bottom: none; }
+  .method-sig { font-size: 10px; color: #94a3b8; font-family: 'Consolas', monospace; font-style: italic; }
+  .method-ret { font-size: 9px; color: #334155; font-family: 'Consolas', monospace; }
+  .method-note { font-size: 9px; color: #2a2a2a; font-style: italic; margin-top: 1px; }
+
+  #sb-methods { border-top: 1px solid #1a1a1a; }
+  #sb-rels { border-top: 1px solid #1a1a1a; }
+  .rel-row { font-size: 10px; color: #444; padding: 3px 0; border-bottom: 1px solid #171717; line-height: 1.5; }
+  .rel-row:last-child { border-bottom: none; }
+  .rel-row strong { color: #777; }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <h1>FRi <span>·</span> Entity Map</h1>
+
+  <div class="legends">
+    <div class="legend">
+      <span class="legend-label">Nodes:</span>
+      <div class="legend-item"><div class="legend-dot dot-core"></div>Core entity</div>
+      <div class="legend-item"><div class="legend-dot dot-assoc"></div>Association class</div>
+      <div class="legend-item"><div class="legend-dot dot-comp"></div>Composition part</div>
+      <div class="legend-item"><div class="legend-dot dot-value"></div>Value object</div>
+      <div class="legend-item"><div class="legend-dot dot-extended"></div>Extended (DATA.md)</div>
+      <div class="legend-item"><div class="legend-dot dot-abstract"></div>Abstract class</div>
+      <div class="legend-item"><div class="legend-dot dot-interface"></div>Interface</div>
+      <div class="legend-item"><div class="legend-dot dot-dynamic"></div>Dynamic subclass (R6)</div>
+      <div class="legend-item"><div class="legend-dot dot-roledata"></div>Role data (R5)</div>
+      <div class="legend-item"><div class="legend-dot dot-aspect"></div>Aspect class (R8)</div>
+    </div>
+    <div class="legend">
+      <span class="legend-label">Edges:</span>
+      <div class="legend-edge"><div class="edge-line edge-solid-blue"></div>Association</div>
+      <div class="legend-edge"><div class="edge-line edge-solid-green"></div>Composition ◆</div>
+      <div class="legend-edge"><div class="edge-line edge-dash-indigo"></div>Extends</div>
+      <div class="legend-edge"><div class="edge-line edge-dash-teal"></div>Implements</div>
+      <div class="legend-edge"><div class="edge-line edge-dash-cyan"></div>Axis2 &lt;T&gt;</div>
+      <div class="legend-edge"><div class="edge-line edge-dash-orange"></div>Role link (R5)</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="cy.zoom(cy.zoom()*1.3); cy.center()">＋</button>
+    <button onclick="cy.zoom(cy.zoom()*0.77); cy.center()">－</button>
+    <button onclick="cy.fit(undefined,60)">Fit</button>
+    <button onclick="resetLayout()">Reset</button>
+  </div>
+  <span class="hint">Drag nodes · Scroll to zoom · Click for detail</span>
+</div>
+
+<div id="main">
+  <div id="cy"></div>
+  <div id="sidebar">
+    <div id="sb-empty">Click any entity to see its fields, methods, and connections.</div>
+    <div id="sb-content">
+      <div id="sb-header">
+        <div id="sb-name"></div>
+        <div id="sb-parent"></div>
+        <span id="sb-badge"></span>
+      </div>
+      <div id="sb-attrs">
+        <h3>Fields</h3>
+        <div id="sb-attrs-list"></div>
+      </div>
+      <div id="sb-methods" style="display:none">
+        <h3>Methods</h3>
+        <div id="sb-methods-list"></div>
+      </div>
+      <div id="sb-rels">
+        <h3>Connections</h3>
+        <div id="sb-rels-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── TYPE CONFIG ──────────────────────────────────────────────────────────────
+const T = {
+  core:      { label:'CORE ENTITY',       bg:'#1e3a8a', header:'#2563eb', border:'#3b82f6', text:'#bfdbfe' },
+  assoc:     { label:'ASSOCIATION CLASS', bg:'#78350f', header:'#d97706', border:'#f59e0b', text:'#fde68a' },
+  comp:      { label:'COMPOSITION PART',  bg:'#14532d', header:'#16a34a', border:'#22c55e', text:'#bbf7d0' },
+  value:     { label:'VALUE OBJECT',      bg:'#581c87', header:'#9333ea', border:'#a855f7', text:'#e9d5ff' },
+  extended:  { label:'EXTENDED',          bg:'#111827', header:'#374151', border:'#6b7280', text:'#9ca3af' },
+  abstract:  { label:'ABSTRACT CLASS',    bg:'#1e1b4b', header:'#4338ca', border:'#6366f1', text:'#c7d2fe' },
+  interface: { label:'INTERFACE',         bg:'#022c22', header:'#059669', border:'#10b981', text:'#a7f3d0' },
+  dynamic:   { label:'DYNAMIC SUBCLASS',  bg:'#4c0519', header:'#be123c', border:'#f43f5e', text:'#fda4af' },
+  roledata:  { label:'ROLE DATA  (R5)',   bg:'#431407', header:'#c2410c', border:'#f97316', text:'#fed7aa' },
+  aspect:    { label:'ASPECT CLASS (R8)', bg:'#083344', header:'#0e7490', border:'#06b6d4', text:'#a5f3fc' },
+};
+
+// ─── ENTITY DATA ──────────────────────────────────────────────────────────────
+// attrs: { n, t, o, note }       — fields (o=true means optional/nullable)
+// methods: { n, ret, note }      — computed/abstract methods
+// parent: 'ClassName'            — shown in header for subclasses
+
+const E = {
+
+  // ── CORE ENTITIES ──────────────────────────────────────────────────────────
+  Season: { type:'core', attrs:[
+    {n:'year', t:'int', o:false, note:'unique · 1950–2100'},
+  ]},
+
+  Race: { type:'abstract', attrs:[
+    {n:'name',      t:'String',    o:false},
+    {n:'date',      t:'LocalDate', o:false, note:'year must match season'},
+    {n:'round',     t:'int',       o:false, note:'unique within season'},
+    {n:'totalLaps', t:'int',       o:false, note:'> 0'},
+  ], methods:[
+    {n:'getWeekendSchedule()',         ret:'List<String>', note:'abstract — ordered session list'},
+    {n:'getPracticeSessionCount()',    ret:'int',          note:'abstract'},
+    {n:'getTotalWeekendChampPoints()', ret:'int',          note:'abstract'},
+    {n:'getWeekendSummary()',          ret:'String',       note:'non-abstract · calls all 3 above'},
+    {n:'isAnalyticsReady()',           ret:'boolean',      note:'delegates to completion status T'},
+  ]},
+
+  Circuit: { type:'core', attrs:[
+    {n:'name',     t:'String', o:false, note:'unique'},
+    {n:'country',  t:'String', o:false},
+    {n:'lengthKm', t:'double', o:false, note:'> 0'},
+  ]},
+
+  EngineSupplier: { type:'core', attrs:[
+    {n:'name',        t:'String', o:false, note:'unique'},
+    {n:'nationality', t:'String', o:false},
+  ]},
+
+  Team: { type:'core', attrs:[
+    {n:'name',        t:'String', o:false, note:'unique'},
+    {n:'nationality', t:'String', o:false},
+    {n:'foundedYear', t:'int',    o:false, note:'1900 – current'},
+    {n:'budgetUSD',   t:'Double', o:true,  note:'optional · > 0'},
+  ]},
+
+  // ── R8 WEEKEND FORMAT SUBCLASSES ───────────────────────────────────────────
+  StandardWeekend: { type:'aspect', parent:'Race<T>', attrs:[
+    {n:'fp3Included', t:'boolean', o:false, note:'some 2022+ rounds dropped FP3'},
+  ], methods:[
+    {n:'getPracticeSessionRatio()', ret:'double', note:'practice sessions / total sessions'},
+  ]},
+
+  SprintWeekend: { type:'aspect', parent:'Race<T>', attrs:[
+    {n:'sprintLapCount',     t:'int', o:false, note:'~17–19 laps (~100 km)'},
+    {n:'sprintWinnerPoints', t:'int', o:false, note:'currently 8 per FIA regs'},
+  ], methods:[
+    {n:'getSprintPointsWeight()',   ret:'double', note:'sprint pts / total weekend pts'},
+    {n:'getTotalCompetitiveLaps()', ret:'int',    note:'sprint laps + race laps combined'},
+  ]},
+
+  // ── R8 COMPLETION STATUS VARIANTS (Axis 2) ─────────────────────────────────
+  CompletedStatus: { type:'aspect', attrs:[
+    {n:'totalClassifiedFinishers', t:'int', o:false, note:'≥ 0'},
+    {n:'safetyCars',               t:'int', o:false, note:'deployment count'},
+    {n:'redFlags',                 t:'int', o:false, note:'deployment count'},
+  ], methods:[
+    {n:'getChaosRating()',        ret:'String',  note:'Clean|Moderate|Chaotic|Extreme'},
+    {n:'getClassificationRate()', ret:'double',  note:'classified / starters'},
+    {n:'isHighIncident()',        ret:'boolean', note:'2+ SCs or any red flag'},
+  ]},
+
+  CancelledStatus: { type:'aspect', attrs:[
+    {n:'cancellationReason', t:'String',    o:false},
+    {n:'announcedDate',      t:'LocalDate', o:false},
+    {n:'originalDate',       t:'LocalDate', o:false},
+  ], methods:[
+    {n:'getDaysNoticeGiven()',        ret:'int',     note:'announcedDate → originalDate'},
+    {n:'isLastMinuteCancellation()', ret:'boolean', note:'< 14 days notice'},
+    {n:'getImpactCategory()',        ret:'String',  note:'Low|Medium|High'},
+  ]},
+
+  PostponedStatus: { type:'aspect', attrs:[
+    {n:'originalDate',       t:'LocalDate', o:false},
+    {n:'rescheduledDate',    t:'LocalDate', o:true,  note:'null if not yet confirmed'},
+    {n:'postponementReason', t:'String',    o:false},
+  ], methods:[
+    {n:'isNewDateConfirmed()', ret:'boolean', note:'rescheduledDate != null'},
+    {n:'getDaysPostponed()',   ret:'int',     note:'original → rescheduled diff'},
+    {n:'getDelayCategory()',   ret:'String',  note:'Minor|Significant|Major'},
+  ]},
+
+  // ── CIRCUIT PARTS ──────────────────────────────────────────────────────────
+  Sector: { type:'comp', attrs:[
+    {n:'sectorNumber', t:'int',    o:false, note:'unique within circuit'},
+    {n:'lengthKm',     t:'double', o:false, note:'> 0'},
+    {n:'type',         t:'String', o:false, note:'High-speed|Technical|Mixed'},
+  ]},
+
+  // ── R7 INTERFACE ───────────────────────────────────────────────────────────
+  ChampionshipContestant: { type:'interface', attrs:[], methods:[
+    {n:'getContestantName()',              ret:'String', note:'display name — differs per implementor'},
+    {n:'getTotalChampionshipTitles()',     ret:'int',    note:'career title count'},
+    {n:'getPointsInSeason(Season)',        ret:'int',    note:'season points lookup'},
+    {n:'getFinalPositionInSeason(Season)', ret:'int',    note:'returns −1 if not participated'},
+  ]},
+
+  // ── R6 DRIVER HIERARCHY ────────────────────────────────────────────────────
+  Driver: { type:'abstract', attrs:[
+    {n:'raceNumber',       t:'int',                     o:false, note:'unique · 1–99'},
+    {n:'nationality',      t:'String',                  o:false},
+    {n:'debutYear',        t:'int',                     o:false, note:'1950 – current'},
+    {n:'championshipYears',t:'TreeSet<Integer>',         o:false, note:'repeating + unique'},
+    {n:'firstPodium',      t:'LocalDate',               o:true,  note:'optional'},
+    {n:'maxRaceNumber',    t:'static int',              o:false, note:'class attr · default 99'},
+    {n:'activeProfiles',   t:'EnumSet<DriverProfileType>',o:false,note:'R5 declared roles'},
+  ], methods:[
+    {n:'hasProfile(DriverProfileType)',    ret:'boolean'},
+    {n:'getPaceProfile()',                 ret:'Optional<PaceProfileData>'},
+    {n:'getRacecraftProfile()',            ret:'Optional<RacecraftProfileData>'},
+    {n:'getConsistencyProfile()',          ret:'Optional<ConsistencyProfileData>'},
+    {n:'finalizeProfiles()',              ret:'void',   note:'phase 2 — locks profile data'},
+  ]},
+
+  ActiveDriver: { type:'dynamic', parent:'Driver', attrs:[
+    {n:'currentTeamSeat',       t:'String',  o:false, note:'seat identifier'},
+    {n:'isLeadingChampionship', t:'boolean', o:false},
+  ], methods:[
+    {n:'transitionToReserve(String)', ret:'ReserveDriver'},
+    {n:'transitionToRetired(String)', ret:'RetiredDriver'},
+  ]},
+
+  ReserveDriver: { type:'dynamic', parent:'Driver', attrs:[
+    {n:'backedUpDriverRef',        t:'String', o:false, note:'primary driver name'},
+    {n:'practiceSessionsPermitted',t:'int',    o:false, note:'FIA max per season'},
+  ], methods:[
+    {n:'transitionToActive(String)',  ret:'ActiveDriver'},
+    {n:'transitionToRetired(String)', ret:'RetiredDriver'},
+  ]},
+
+  RetiredDriver: { type:'dynamic', parent:'Driver', attrs:[
+    {n:'retirementDate',   t:'LocalDate', o:false},
+    {n:'retirementReason', t:'String',    o:true,  note:'optional'},
+  ], methods:[
+    {n:'transitionToActive(String)', ret:'ActiveDriver', note:'comeback path'},
+  ]},
+
+  FullName: { type:'value', attrs:[
+    {n:'firstName',   t:'String',       o:false},
+    {n:'lastName',    t:'String',       o:false},
+    {n:'middleNames', t:'List<String>', o:false, note:'repeating non-unique'},
+    {n:'nickname',    t:'String',       o:true,  note:'optional'},
+  ]},
+
+  // ── R5 OVERLAPPING PROFILE ROLE DATA ───────────────────────────────────────
+  PaceProfileData: { type:'roledata', attrs:[
+    {n:'polePositionCount',        t:'int',    o:false},
+    {n:'frontRowCount',            t:'int',    o:false, note:'P1 or P2 grid positions'},
+    {n:'totalQualifyingSessions',  t:'int',    o:false, note:'denominator'},
+    {n:'averageQualifyingPosition',t:'double', o:false},
+    {n:'bestQualifyingLapMs',      t:'long',   o:false},
+    {n:'teammateQualiBattleWins',  t:'int',    o:false},
+    {n:'teammateQualiBattleTotal', t:'int',    o:false},
+  ], methods:[
+    {n:'getPoleStrikeRate()',               ret:'double', note:'poles / sessions'},
+    {n:'getFrontRowRate()',                 ret:'double', note:'front rows / sessions'},
+    {n:'getTeammateQualiBattleWinRate()',   ret:'double', note:'quali head-to-head win %'},
+    {n:'getQualifyingPositionVsFieldAvg()', ret:'double', note:'above / below field average'},
+  ]},
+
+  RacecraftProfileData: { type:'roledata', attrs:[
+    {n:'totalPositionsGained',        t:'int',    o:false, note:'negative = net loss across season'},
+    {n:'totalRaces',                  t:'int',    o:false, note:'denominator'},
+    {n:'overtakesCompleted',          t:'int',    o:false},
+    {n:'overtakesAttempted',          t:'int',    o:false},
+    {n:'racePaceDeltaVsTeammatePct',  t:'double', o:false, note:'+ = faster than teammate'},
+    {n:'teammateRaceBattleWins',      t:'int',    o:false},
+    {n:'teammateRaceBattleTotal',     t:'int',    o:false},
+  ], methods:[
+    {n:'getAvgPositionsGainedPerRace()',  ret:'double', note:'charger vs front-runner metric'},
+    {n:'getOvertakeSuccessRate()',        ret:'double', note:'completed / attempted'},
+    {n:'getTeammateRaceBattleWinRate()', ret:'double', note:'race head-to-head win %'},
+    {n:'getRacePaceAdvantageLabel()',     ret:'String',  note:'formatted ± % string'},
+  ]},
+
+  ConsistencyProfileData: { type:'roledata', attrs:[
+    {n:'pointsFinishes',     t:'int', o:false, note:'P1–P10 classified results'},
+    {n:'totalRaces',         t:'int', o:false, note:'denominator'},
+    {n:'longestPointsStreak',t:'int', o:false, note:'consecutive scoring races'},
+    {n:'driverFaultDNFs',    t:'int', o:false, note:'crashes · spins (avoidable)'},
+    {n:'mechanicalDNFs',     t:'int', o:false, note:'engine · gearbox (not driver fault)'},
+    {n:'classifiedFinishes', t:'int', o:false},
+  ], methods:[
+    {n:'getPointsFinishRate()',  ret:'double', note:'points / totalRaces'},
+    {n:'getDNFRate()',           ret:'double', note:'(fault + mech) / totalRaces'},
+    {n:'getReliabilityScore()',  ret:'int',    note:'0–100 · driverFault weighted 2×'},
+    {n:'getConsistencyRating()', ret:'int',    note:'composite 0–100 for radar chart'},
+  ]},
+
+  // ── R9 STANDING HIERARCHY ──────────────────────────────────────────────────
+  Standing: { type:'abstract', attrs:[
+    {n:'totalPoints',   t:'int', o:false, note:'≥ 0 · add-only setter'},
+    {n:'finalPosition', t:'int', o:false, note:'unique within season'},
+    {n:'wins',          t:'int', o:false, note:'≥ 0'},
+  ], methods:[
+    {n:'getParticipantName()',           ret:'String', note:'abstract'},
+    {n:'getMaxPossiblePointsInSeason()', ret:'int',    note:'abstract — key polymorphic method'},
+    {n:'getChampionshipType()',          ret:'String', note:'abstract'},
+    {n:'getEfficiencyRating()',          ret:'double', note:'pts / maxPossible × 100'},
+    {n:'getWinRate()',                   ret:'double'},
+    {n:'getPointsPerRound()',            ret:'double'},
+  ]},
+
+  DriverStanding: { type:'assoc', parent:'Standing', attrs:[
+    {n:'totalPoints',   t:'int', o:false, note:'inherited · add-only'},
+    {n:'finalPosition', t:'int', o:false, note:'inherited'},
+    {n:'wins',          t:'int', o:false, note:'inherited'},
+  ], methods:[
+    {n:'getMaxPossiblePointsInSeason()', ret:'int',    note:'races × 26  (win + fastest lap)'},
+    {n:'getEfficiencyRating()',          ret:'double', note:'inherited · uses 26 ceiling'},
+  ]},
+
+  ConstructorStanding: { type:'assoc', parent:'Standing', attrs:[
+    {n:'totalPoints',   t:'int', o:false, note:'inherited · add-only'},
+    {n:'finalPosition', t:'int', o:false, note:'inherited'},
+    {n:'wins',          t:'int', o:false, note:'inherited'},
+  ], methods:[
+    {n:'getMaxPossiblePointsInSeason()', ret:'int',    note:'races × 44  (P1+P2+fastest lap)'},
+    {n:'getEfficiencyRating()',          ret:'double', note:'inherited · uses 44 ceiling'},
+  ]},
+
+  // ── ASSOCIATION CLASSES ────────────────────────────────────────────────────
+  RaceResult: { type:'assoc', attrs:[
+    {n:'startingGrid',   t:'int',     o:false, note:'≥ 1'},
+    {n:'finishPosition', t:'Integer', o:true,  note:'optional · XOR dnfReason'},
+    {n:'pointsScored',   t:'int',     o:false, note:'≥ 0'},
+    {n:'fastestLap',     t:'boolean', o:false, note:'max 1 per race'},
+    {n:'dnfReason',      t:'String',  o:true,  note:'optional · XOR finishPosition'},
+  ]},
+
+  QualifyingResult: { type:'assoc', attrs:[
+    {n:'q1Time',       t:'Duration', o:true,  note:'optional'},
+    {n:'q2Time',       t:'Duration', o:true,  note:'optional · requires q1'},
+    {n:'q3Time',       t:'Duration', o:true,  note:'optional · requires q2'},
+    {n:'finalPosition',t:'int',      o:false, note:'unique within race · ≥ 1'},
+  ]},
+
+  Contract: { type:'assoc', attrs:[
+    {n:'startSeason',     t:'int',     o:false, note:'≥ 1950'},
+    {n:'endSeason',       t:'Integer', o:true,  note:'optional · ≥ startSeason'},
+    {n:'annualSalaryUSD', t:'long',    o:false, note:'> 0'},
+  ]},
+
+  // ── COMPOSITION PARTS ──────────────────────────────────────────────────────
+  Car: { type:'comp', attrs:[
+    {n:'carNumber',  t:'int',    o:false},
+    {n:'model',      t:'String', o:false},
+    {n:'engineSpec', t:'String', o:true,  note:'optional'},
+  ]},
+
+  PitStop: { type:'comp', attrs:[
+    {n:'lap',             t:'int',    o:false, note:'unique within result · ≤ totalLaps'},
+    {n:'durationSeconds', t:'double', o:false, note:'> 0'},
+    {n:'tireCompound',    t:'String', o:false, note:'Soft|Medium|Hard|Inter|Wet'},
+  ]},
+
+  // ── EXTENDED ENTITIES (DATA.md — not in base submission) ───────────────────
+  WeatherSnapshot: { type:'extended', attrs:[
+    {n:'sessionMinute',    t:'int',     o:false},
+    {n:'airTempC',         t:'double',  o:false},
+    {n:'trackTempC',       t:'double',  o:false},
+    {n:'humidity',         t:'double',  o:false, note:'0–100%'},
+    {n:'windSpeedKph',     t:'double',  o:false},
+    {n:'windDirectionDeg', t:'int',     o:false, note:'0–359°'},
+    {n:'rainfall',         t:'boolean', o:false},
+  ]},
+
+  LapTime: { type:'extended', attrs:[
+    {n:'lapNumber',   t:'int',     o:false},
+    {n:'lapTimeMs',   t:'long',    o:false},
+    {n:'sector1Ms',   t:'Long',    o:true,  note:'optional'},
+    {n:'sector2Ms',   t:'Long',    o:true,  note:'optional'},
+    {n:'sector3Ms',   t:'Long',    o:true,  note:'optional'},
+    {n:'compound',    t:'String',  o:false, note:'Soft|Medium|Hard|Inter|Wet'},
+    {n:'tyreAge',     t:'int',     o:false, note:'laps on current set'},
+    {n:'isPitOutLap', t:'boolean', o:false},
+    {n:'isPitInLap',  t:'boolean', o:false},
+  ]},
+
+  GapData: { type:'extended', attrs:[
+    {n:'lapNumber',     t:'int',  o:false},
+    {n:'gapToLeaderMs', t:'Long', o:true,  note:'null if leading'},
+    {n:'intervalMs',    t:'Long', o:true,  note:'null if leading'},
+  ]},
+
+  TelemetryPoint: { type:'extended', attrs:[
+    {n:'distanceM',   t:'int',     o:false, note:'from lap start'},
+    {n:'speedKph',    t:'double',  o:false},
+    {n:'throttlePct', t:'int',     o:false, note:'0–100'},
+    {n:'brakePct',    t:'int',     o:false, note:'0 or 100 (binary in F1)'},
+    {n:'gear',        t:'int',     o:false, note:'1–8'},
+    {n:'rpm',         t:'int',     o:false},
+    {n:'drsOpen',     t:'boolean', o:false},
+  ]},
+};
+
+// ─── SVG NODE RENDERER ────────────────────────────────────────────────────────
+const NODE_W = 230;
+const ROW_H  = 19;
+const V_PAD  = 8;
+const DIV_H  = 14;   // height of methods divider (line + label)
+
+function hdrH(id) {
+  return E[id].parent ? 56 : 44;
+}
+
+function nodeH(id) {
+  const e = E[id];
+  const H0 = hdrH(id);
+  const ac = e.attrs.length;
+  const mc = e.methods ? e.methods.length : 0;
+  let h = H0 + V_PAD + ac * ROW_H;
+  if (mc > 0) h += (ac > 0 ? DIV_H : 0) + mc * ROW_H;
+  h += V_PAD;
+  return h;
+}
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function makeSVG(id) {
+  const e   = E[id];
+  const cfg = T[e.type];
+  const W   = NODE_W;
+  const H   = nodeH(id);
+  const H0  = hdrH(id);
+  const ac  = e.attrs.length;
+  const mc  = e.methods ? e.methods.length : 0;
+  const parts = [];
+
+  // Body bg
+  parts.push(`<rect width="${W}" height="${H}" fill="${cfg.bg}"/>`);
+
+  // Row stripes — attrs
+  e.attrs.forEach((a, i) => {
+    if (i % 2 === 0) return;
+    const y = H0 + V_PAD + i * ROW_H;
+    parts.push(`<rect x="0" y="${y}" width="${W}" height="${ROW_H}" fill="rgba(255,255,255,0.018)"/>`);
+  });
+
+  // Header bg
+  parts.push(`<rect width="${W}" height="${H0}" fill="${cfg.header}"/>`);
+  parts.push(`<line x1="0" y1="${H0}" x2="${W}" y2="${H0}" stroke="${cfg.border}" stroke-opacity="0.35" stroke-width="1"/>`);
+
+  // Entity name
+  parts.push(
+    `<text x="${W/2}" y="18" text-anchor="middle" font-size="13" font-weight="700" ` +
+    `font-family="'Segoe UI',system-ui,sans-serif" fill="#ffffff">${esc(id)}</text>`
+  );
+  // Type label
+  parts.push(
+    `<text x="${W/2}" y="30" text-anchor="middle" font-size="8" letter-spacing="0.5" ` +
+    `font-family="'Segoe UI',system-ui,sans-serif" fill="${cfg.border}">${esc(cfg.label)}</text>`
+  );
+  // Parent indicator (if subclass)
+  if (e.parent) {
+    parts.push(
+      `<text x="${W/2}" y="46" text-anchor="middle" font-size="8.5" ` +
+      `font-family="'Segoe UI',system-ui,sans-serif" fill="${cfg.text}99">↑ ${esc(e.parent)}</text>`
+    );
+  }
+
+  // Attr rows
+  e.attrs.forEach((a, i) => {
+    const y = H0 + V_PAD + i * ROW_H + ROW_H - 5;
+    const nc = a.o ? '#64748b' : '#94a3b8';
+    const sfx = a.o ? '?' : '';
+    parts.push(
+      `<text x="10" y="${y}" font-size="10.5" font-family="Consolas,'Courier New',monospace">` +
+      `<tspan fill="${nc}">${esc(a.n)}${sfx}</tspan>` +
+      `<tspan fill="#2d3748">: </tspan>` +
+      `<tspan fill="#4b5563">${esc(a.t)}</tspan>` +
+      `</text>`
+    );
+  });
+
+  // Methods section
+  if (mc > 0) {
+    const divY = H0 + V_PAD + ac * ROW_H + (ac > 0 ? DIV_H / 2 : 4);
+    if (ac > 0) {
+      parts.push(
+        `<line x1="0" y1="${divY}" x2="${W}" y2="${divY}" stroke="${cfg.border}" stroke-opacity="0.2" stroke-width="0.5"/>`
+      );
+      parts.push(
+        `<text x="10" y="${divY - 1}" font-size="7" letter-spacing="0.4" ` +
+        `font-family="'Segoe UI',system-ui,sans-serif" fill="${cfg.border}77">METHODS</text>`
+      );
+    }
+    const mStart = H0 + V_PAD + ac * ROW_H + (ac > 0 ? DIV_H : 0);
+    e.methods.forEach((m, i) => {
+      const y = mStart + i * ROW_H + ROW_H - 5;
+      parts.push(
+        `<text x="10" y="${y}" font-size="10" font-family="Consolas,'Courier New',monospace" font-style="italic">` +
+        `<tspan fill="#475569">${esc(m.n)}</tspan>` +
+        `<tspan fill="#1e293b"> → </tspan>` +
+        `<tspan fill="#334155">${esc(m.ret)}</tspan>` +
+        `</text>`
+      );
+    });
+  }
+
+  // Border
+  parts.push(`<rect width="${W}" height="${H}" fill="none" stroke="${cfg.border}" stroke-opacity="0.55" stroke-width="1.5"/>`);
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${parts.join('')}</svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+// ─── INITIAL POSITIONS ────────────────────────────────────────────────────────
+const POS = {
+  // Row 1 — calendar core
+  Season:               { x:  180, y:  80 },
+  Race:                 { x:  620, y:  80 },
+  WeatherSnapshot:      { x:  900, y:  80 },
+  Circuit:              { x: 1180, y:  80 },
+  EngineSupplier:       { x: 1530, y:  80 },
+
+  // Row 2 — race sub-hierarchy + associations
+  QualifyingResult:     { x:  200, y: 330 },
+  StandardWeekend:      { x:  510, y: 330 },
+  SprintWeekend:        { x:  770, y: 330 },
+  Sector:               { x: 1180, y: 330 },
+  Team:                 { x: 1530, y: 330 },
+
+  // Row 3 — completion status + interface + standing abstract + car
+  CompletedStatus:      { x:  180, y: 590 },
+  CancelledStatus:      { x:  450, y: 590 },
+  PostponedStatus:      { x:  730, y: 590 },
+  ChampionshipContestant:{ x: 1000, y: 590 },
+  Standing:             { x: 1280, y: 590 },
+  Car:                  { x: 1530, y: 590 },
+
+  // Row 4 — driver abstract + associations + standing subclasses
+  Driver:               { x:  180, y: 860 },
+  RaceResult:           { x:  700, y: 860 },
+  Contract:             { x:  970, y: 860 },
+  DriverStanding:       { x: 1230, y: 860 },
+  ConstructorStanding:  { x: 1530, y: 860 },
+
+  // Row 5 — driver subclasses + composition parts + extended
+  ActiveDriver:         { x:   50, y:1110 },
+  ReserveDriver:        { x:  290, y:1110 },
+  RetiredDriver:        { x:  530, y:1110 },
+  PitStop:              { x:  770, y:1110 },
+  LapTime:              { x: 1030, y:1110 },
+  GapData:              { x: 1310, y:1110 },
+
+  // Row 6 — profile data + value object + telemetry
+  PaceProfileData:      { x:   50, y:1380 },
+  RacecraftProfileData: { x:  310, y:1380 },
+  ConsistencyProfileData:{ x: 580, y:1380 },
+  FullName:             { x:  860, y:1380 },
+  TelemetryPoint:       { x: 1140, y:1380 },
+};
+
+// ─── ELEMENTS ─────────────────────────────────────────────────────────────────
+const nodes = Object.keys(E).map(id => ({
+  data: { id, type: E[id].type },
+  position: POS[id] || { x: 700, y: 700 },
+}));
+
+const edges = [
+  // ── Domain relations (association + composition) ──────────────────────────
+  { data:{ id:'r6',  source:'Season',     target:'Race',               label:'R6 · comp',  rt:'comp'}},
+  { data:{ id:'r7',  source:'Race',       target:'Circuit',            label:'R7 · N:1',   rt:'std' }},
+  { data:{ id:'r9',  source:'Circuit',    target:'Sector',             label:'R9 · comp',  rt:'comp'}},
+  { data:{ id:'r11', source:'Team',       target:'EngineSupplier',     label:'R11 · N:1',  rt:'std' }},
+  { data:{ id:'r8t', source:'Team',       target:'Car',                label:'R8 · comp',  rt:'comp'}},
+  { data:{ id:'r12', source:'Driver',     target:'FullName',           label:'R12 · comp', rt:'comp'}},
+  { data:{ id:'r1a', source:'Driver',     target:'RaceResult',         label:'R1',         rt:'std' }},
+  { data:{ id:'r1b', source:'Race',       target:'RaceResult',         label:'R1',         rt:'std' }},
+  { data:{ id:'r2a', source:'Driver',     target:'QualifyingResult',   label:'R2',         rt:'std' }},
+  { data:{ id:'r2b', source:'Race',       target:'QualifyingResult',   label:'R2',         rt:'std' }},
+  { data:{ id:'r3a', source:'Driver',     target:'Contract',           label:'R3 · bag',   rt:'std' }},
+  { data:{ id:'r3b', source:'Team',       target:'Contract',           label:'R3 · bag',   rt:'std' }},
+  { data:{ id:'r4a', source:'Driver',     target:'DriverStanding',     label:'R4',         rt:'std' }},
+  { data:{ id:'r4b', source:'Season',     target:'DriverStanding',     label:'R4',         rt:'std' }},
+  { data:{ id:'r5a', source:'Team',       target:'ConstructorStanding',label:'R5',         rt:'std' }},
+  { data:{ id:'r5b', source:'Season',     target:'ConstructorStanding',label:'R5',         rt:'std' }},
+  { data:{ id:'r10', source:'RaceResult', target:'PitStop',            label:'R10 · comp', rt:'comp'}},
+  { data:{ id:'r14', source:'Race',       target:'WeatherSnapshot',    label:'R14 · comp', rt:'comp'}},
+  { data:{ id:'r13', source:'RaceResult', target:'LapTime',            label:'R13 · comp', rt:'comp'}},
+  { data:{ id:'r15', source:'RaceResult', target:'GapData',            label:'R15 · comp', rt:'comp'}},
+  { data:{ id:'r16', source:'LapTime',    target:'TelemetryPoint',     label:'R16 · comp', rt:'comp'}},
+
+  // ── R6 Dynamic classification — Driver hierarchy ──────────────────────────
+  { data:{ id:'d_ad',  source:'ActiveDriver',  target:'Driver', label:'extends', rt:'inherit'}},
+  { data:{ id:'d_rd',  source:'ReserveDriver', target:'Driver', label:'extends', rt:'inherit'}},
+  { data:{ id:'d_ret', source:'RetiredDriver', target:'Driver', label:'extends', rt:'inherit'}},
+
+  // ── R7 Interface implementation ───────────────────────────────────────────
+  { data:{ id:'i_d',  source:'Driver',   target:'ChampionshipContestant', label:'implements', rt:'impl'}},
+  { data:{ id:'i_t',  source:'Team',     target:'ChampionshipContestant', label:'implements', rt:'impl'}},
+  { data:{ id:'i_st', source:'Standing', target:'ChampionshipContestant', label:'→ participant', rt:'impl'}},
+
+  // ── R8 Race multi-aspect — weekend format inheritance ─────────────────────
+  { data:{ id:'ext_sw',  source:'StandardWeekend', target:'Race', label:'extends', rt:'inherit'}},
+  { data:{ id:'ext_spw', source:'SprintWeekend',   target:'Race', label:'extends', rt:'inherit'}},
+
+  // ── R8 Axis 2 — completion status variants ────────────────────────────────
+  { data:{ id:'ax_cs', source:'Race', target:'CompletedStatus',  label:'axis2 <T>', rt:'axis2'}},
+  { data:{ id:'ax_cc', source:'Race', target:'CancelledStatus',  label:'axis2 <T>', rt:'axis2'}},
+  { data:{ id:'ax_ps', source:'Race', target:'PostponedStatus',  label:'axis2 <T>', rt:'axis2'}},
+
+  // ── R9 Standing polymorphism — subclass inheritance ───────────────────────
+  { data:{ id:'ext_ds',  source:'DriverStanding',      target:'Standing', label:'extends', rt:'inherit'}},
+  { data:{ id:'ext_cst', source:'ConstructorStanding', target:'Standing', label:'extends', rt:'inherit'}},
+
+  // ── R5 Overlapping profile role links ─────────────────────────────────────
+  { data:{ id:'rp_pp',  source:'Driver', target:'PaceProfileData',        label:'R5 role', rt:'rolelink'}},
+  { data:{ id:'rp_rc',  source:'Driver', target:'RacecraftProfileData',   label:'R5 role', rt:'rolelink'}},
+  { data:{ id:'rp_cp',  source:'Driver', target:'ConsistencyProfileData', label:'R5 role', rt:'rolelink'}},
+];
+
+// ─── CYTOSCAPE ────────────────────────────────────────────────────────────────
+const cy = cytoscape({
+  container: document.getElementById('cy'),
+  elements: { nodes, edges },
+  layout: { name: 'preset' },
+  style: [
+    {
+      selector: 'node',
+      style: {
+        'shape': 'rectangle',
+        'width': NODE_W,
+        'height': ele => nodeH(ele.id()),
+        'background-image': ele => makeSVG(ele.id()),
+        'background-fit': 'cover',
+        'background-color': '#0f172a',
+        'background-opacity': 1,
+        'label': '',
+        'border-width': 0,
+        'padding': 0,
+        'cursor': 'grab',
+      }
+    },
+    { selector: 'node.highlighted', style: { 'border-width': 2.5, 'border-color': '#ffffff', 'opacity': 1 } },
+    { selector: 'node.dimmed',      style: { 'opacity': 0.1 } },
+
+    // Base edge style — association (blue)
+    {
+      selector: 'edge',
+      style: {
+        'width': 1.8,
+        'line-color': '#3b82f6',
+        'target-arrow-color': '#3b82f6',
+        'target-arrow-shape': 'triangle',
+        'arrow-scale': 1.1,
+        'curve-style': 'bezier',
+        'label': 'data(label)',
+        'font-size': 8,
+        'color': '#60a5fa',
+        'text-background-color': '#0d0d0d',
+        'text-background-opacity': 1,
+        'text-background-padding': '2px',
+        'text-rotation': 'autorotate',
+      }
+    },
+    // Composition (green diamond source)
+    {
+      selector: 'edge[rt="comp"]',
+      style: {
+        'source-arrow-shape': 'diamond',
+        'source-arrow-color': '#22c55e',
+        'target-arrow-color': '#22c55e',
+        'line-color': '#22c55e',
+        'color': '#4ade80',
+      }
+    },
+    // Inheritance — extends (indigo dashed, open triangle)
+    {
+      selector: 'edge[rt="inherit"]',
+      style: {
+        'line-color': '#6366f1',
+        'line-style': 'dashed',
+        'line-dash-pattern': [6, 3],
+        'target-arrow-color': '#6366f1',
+        'target-arrow-shape': 'triangle',
+        'color': '#818cf8',
+        'arrow-scale': 1.3,
+        'width': 1.5,
+      }
+    },
+    // Interface implementation (teal dashed)
+    {
+      selector: 'edge[rt="impl"]',
+      style: {
+        'line-color': '#10b981',
+        'line-style': 'dashed',
+        'line-dash-pattern': [5, 4],
+        'target-arrow-color': '#10b981',
+        'target-arrow-shape': 'triangle',
+        'color': '#34d399',
+        'width': 1.5,
+      }
+    },
+    // Axis2 generic parameter (cyan dashed)
+    {
+      selector: 'edge[rt="axis2"]',
+      style: {
+        'line-color': '#06b6d4',
+        'line-style': 'dashed',
+        'line-dash-pattern': [4, 4],
+        'target-arrow-color': '#06b6d4',
+        'target-arrow-shape': 'vee',
+        'color': '#22d3ee',
+        'width': 1.5,
+      }
+    },
+    // Role link R5 (orange dashed)
+    {
+      selector: 'edge[rt="rolelink"]',
+      style: {
+        'line-color': '#f97316',
+        'line-style': 'dashed',
+        'line-dash-pattern': [4, 4],
+        'target-arrow-color': '#f97316',
+        'target-arrow-shape': 'vee',
+        'color': '#fb923c',
+        'width': 1.5,
+      }
+    },
+    // Highlight / dim
+    {
+      selector: 'edge.highlighted',
+      style: {
+        'line-color': '#facc15', 'target-arrow-color': '#facc15',
+        'source-arrow-color': '#facc15', 'color': '#fde68a',
+        'width': 2.5, 'opacity': 1,
+      }
+    },
+    { selector: 'edge.dimmed', style: { 'opacity': 0.05 } },
+  ],
+  userZoomingEnabled: true,
+  userPanningEnabled: true,
+  boxSelectionEnabled: false,
+  minZoom: 0.08,
+  maxZoom: 3,
+  wheelSensitivity: 0.25,
+});
+
+// ─── SIDEBAR ──────────────────────────────────────────────────────────────────
+const sbEmpty   = document.getElementById('sb-empty');
+const sbContent = document.getElementById('sb-content');
+const sbName    = document.getElementById('sb-name');
+const sbParent  = document.getElementById('sb-parent');
+const sbBadge   = document.getElementById('sb-badge');
+const sbAttrs   = document.getElementById('sb-attrs-list');
+const sbMethods = document.getElementById('sb-methods');
+const sbMethodsList = document.getElementById('sb-methods-list');
+const sbRels    = document.getElementById('sb-rels-list');
+
+cy.on('tap', 'node', evt => {
+  const id   = evt.target.id();
+  const e    = E[id];
+  const cfg  = T[e.type];
+
+  sbEmpty.style.display   = 'none';
+  sbContent.style.display = 'flex';
+
+  sbName.textContent = id;
+  sbParent.textContent = e.parent ? `↑ extends ${e.parent}` : '';
+  sbBadge.textContent = cfg.label;
+  sbBadge.style.cssText = `background:${cfg.header}33;color:${cfg.text};border:1px solid ${cfg.border}44;`;
+
+  // Fields
+  sbAttrs.innerHTML = e.attrs.length
+    ? e.attrs.map(a => `
+        <div class="attr-row">
+          <div class="attr-name">${a.n}${a.o ? '<span style="color:#334155">?</span>' : ''}</div>
+          <div class="attr-type">${a.t}</div>
+          ${a.note ? `<div class="attr-note">${a.note}</div>` : ''}
+        </div>`).join('')
+    : '<div class="attr-row" style="color:#222">—</div>';
+
+  // Methods
+  if (e.methods && e.methods.length) {
+    sbMethods.style.display = 'block';
+    sbMethodsList.innerHTML = e.methods.map(m => `
+        <div class="method-row">
+          <div class="method-sig">${m.n}</div>
+          <div class="method-ret">→ ${m.ret}</div>
+          ${m.note ? `<div class="method-note">${m.note}</div>` : ''}
+        </div>`).join('');
+  } else {
+    sbMethods.style.display = 'none';
+  }
+
+  // Connections
+  const rels = [];
+  evt.target.connectedEdges().forEach(edge => {
+    const src = edge.data('source'), tgt = edge.data('target');
+    const other = src === id ? tgt : src;
+    const dir   = src === id ? `→ ${other}` : `← ${other}`;
+    rels.push(`<div class="rel-row"><strong>${dir}</strong><br>${edge.data('label')}</div>`);
+  });
+  sbRels.innerHTML = rels.length ? rels.join('') : '<div class="rel-row" style="color:#1a1a1a">—</div>';
+
+  cy.elements().removeClass('highlighted dimmed');
+  const hood = evt.target.closedNeighborhood();
+  cy.elements().not(hood).addClass('dimmed');
+  hood.addClass('highlighted');
+});
+
+cy.on('tap', evt => {
+  if (evt.target === cy) {
+    sbEmpty.style.display   = 'block';
+    sbContent.style.display = 'none';
+    cy.elements().removeClass('highlighted dimmed');
+  }
+});
+
+// ─── RESET ────────────────────────────────────────────────────────────────────
+function resetLayout() {
+  cy.batch(() => {
+    Object.entries(POS).forEach(([id, pos]) => {
+      const n = cy.getElementById(id);
+      if (n.length) n.position(pos);
+    });
+  });
+  cy.fit(undefined, 60);
+}
+
+cy.ready(() => cy.fit(undefined, 60));
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+@startuml state_driver
+title State Diagram: Driver — careerStatus lifecycle
+
+skinparam stateBorderColor #444444
+skinparam stateBackgroundColor #FDFDFD
+skinparam stateFontSize 12
+skinparam noteBackgroundColor #FFFFF0
+skinparam noteBorderColor #AAAAAA
+
+[*] --> ACTIVE : signs first race contract\n/ statusChangedDate = contractStart
+
+state ACTIVE {
+  note "Holds a competitive race seat.\nCompetes in Grand Prix sessions.\nHas at least one active Contract." as N1
+}
+
+state RESERVE {
+  note "Under contract but not holding a race seat.\nMay participate in practice sessions." as N2
+}
+
+state RETIRED {
+  note "No active race or reserve contract.\nCareer ended." as N3
+}
+
+ACTIVE --> RESERVE : loses race seat;\ncontract continues\n/ statusChangedDate = today
+
+ACTIVE --> RETIRED : announces retirement\n/ statusChangedDate = today
+
+RESERVE --> ACTIVE : promoted to race seat\n(e.g. permanent driver injured)\n/ statusChangedDate = today
+
+RESERVE --> RETIRED : contract expires;\ndoes not seek new seat\n/ statusChangedDate = today
+
+RETIRED --> ACTIVE : comeback\n[rare — e.g. Schumacher 2010]\n/ statusChangedDate = today
+
+RETIRED --> [*]
+
+@enduml

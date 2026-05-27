@@ -1,0 +1,338 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.1 Chrome/142.0.7444.265 Electron/39.8.0 Safari/537.36" version="29.6.1">
+  <diagram name="Page-1" id="X19qRaY90YHdR20eT5s8">
+    <mxGraphModel dx="1000" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="1654" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ═══════════════════════════════ ROW 1 ═══════════════════════════════ -->
+
+        <!-- EngineSupplier  col1 row1 -->
+        <mxCell id="100" value="EngineSupplier" style="swimlane;fontStyle=1;align=center;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="20" y="40" width="220" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="101" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="100">
+          <mxGeometry y="26" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="102" value="+ name : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="100">
+          <mxGeometry y="36" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="103" value="+ nationality : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="100">
+          <mxGeometry y="60" width="220" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Team  col2 row1 -->
+        <mxCell id="200" value="Team" style="swimlane;fontStyle=1;align=center;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="260" y="40" width="220" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="201" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="200">
+          <mxGeometry y="26" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="202" value="+ name : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="200">
+          <mxGeometry y="36" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="203" value="+ nationality : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="200">
+          <mxGeometry y="60" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="204" value="+ foundedYear : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="200">
+          <mxGeometry y="84" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="205" value="+ budgetUSD : Real [0..1]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="200">
+          <mxGeometry y="108" width="220" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Car  col3 row1 -->
+        <mxCell id="300" value="Car" style="swimlane;fontStyle=1;align=center;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="500" y="40" width="220" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="301" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="300">
+          <mxGeometry y="26" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="302" value="+ carNumber : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="300">
+          <mxGeometry y="36" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="303" value="+ model : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="300">
+          <mxGeometry y="60" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="304" value="+ engineSpec : String [0..1]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="300">
+          <mxGeometry y="84" width="220" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Season  col4 row1 -->
+        <mxCell id="400" value="Season" style="swimlane;fontStyle=1;align=center;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="740" y="40" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="401" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="400">
+          <mxGeometry y="26" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="402" value="+ year : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="400">
+          <mxGeometry y="36" width="220" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════ ROW 2 ═══════════════════════════════ -->
+
+        <!-- Race  col1 row2  (row2 y=222: 40+132+50) -->
+        <mxCell id="500" value="Race" style="swimlane;fontStyle=1;align=center;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="20" y="222" width="220" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="501" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="500">
+          <mxGeometry y="26" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="502" value="+ name : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="500">
+          <mxGeometry y="36" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="503" value="+ date : Date" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="500">
+          <mxGeometry y="60" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="504" value="+ totalLaps : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="500">
+          <mxGeometry y="84" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="505" value="+ round : Integer {unique per season}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="500">
+          <mxGeometry y="108" width="220" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Circuit  col2 row2 -->
+        <mxCell id="600" value="Circuit" style="swimlane;fontStyle=1;align=center;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="260" y="222" width="220" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="601" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="600">
+          <mxGeometry y="26" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="602" value="+ name : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="600">
+          <mxGeometry y="36" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="603" value="+ country : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="600">
+          <mxGeometry y="60" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="604" value="+ lengthKm : Real" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="600">
+          <mxGeometry y="84" width="220" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Sector  col3 row2 -->
+        <mxCell id="700" value="Sector" style="swimlane;fontStyle=1;align=center;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="500" y="222" width="220" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="701" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="700">
+          <mxGeometry y="26" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="702" value="+ sectorNumber : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="700">
+          <mxGeometry y="36" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="703" value="+ lengthKm : Real" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="700">
+          <mxGeometry y="60" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="704" value="+ type : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="700">
+          <mxGeometry y="84" width="220" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Driver  col4 row2  (3 sections: attributes / static / derived) -->
+        <mxCell id="800" value="Driver" style="swimlane;fontStyle=1;align=center;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="740" y="222" width="220" height="296" as="geometry" />
+        </mxCell>
+        <mxCell id="801" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="800">
+          <mxGeometry y="26" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="802" value="+ raceNumber : Integer {unique}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="800">
+          <mxGeometry y="36" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="803" value="+ nationality : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="800">
+          <mxGeometry y="60" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="804" value="+ debutYear : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="800">
+          <mxGeometry y="84" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="805" value="+ careerStatus : CareerStatusEnum" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="800">
+          <mxGeometry y="108" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="806" value="+ statusChangedDate : Date [0..1]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="800">
+          <mxGeometry y="132" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="807" value="+ championshipYears : Integer [0..*] {ordered, unique}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;fontSize=10;" vertex="1" parent="800">
+          <mxGeometry y="156" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="808" value="+ firstPodium : Date [0..1]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="800">
+          <mxGeometry y="180" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="809" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="800">
+          <mxGeometry y="204" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="810" value="+ {static} maxRaceNumber : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="800">
+          <mxGeometry y="214" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="811" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="800">
+          <mxGeometry y="238" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="812" value="+ /careerLengthYears : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="800">
+          <mxGeometry y="248" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="813" value="+ /totalPoints : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="800">
+          <mxGeometry y="272" width="220" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════ ROW 3 ═══════════════════════════════ -->
+        <!-- row3 y=568: 222+296+50 -->
+
+        <!-- FullName  col1 row3  (stereotype → startSize=40) -->
+        <mxCell id="900" value="&lt;i&gt;«value object»&lt;/i&gt;&lt;br&gt;&lt;b&gt;FullName&lt;/b&gt;" style="swimlane;align=center;startSize=40;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="568" width="220" height="146" as="geometry" />
+        </mxCell>
+        <mxCell id="901" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="900">
+          <mxGeometry y="40" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="902" value="+ firstName : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="900">
+          <mxGeometry y="50" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="903" value="+ lastName : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="900">
+          <mxGeometry y="74" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="904" value="+ middleNames : String [0..*] {ordered}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;fontSize=10;" vertex="1" parent="900">
+          <mxGeometry y="98" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="905" value="+ nickname : String [0..1]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="900">
+          <mxGeometry y="122" width="220" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- CareerStatusEnum  col2 row3  (enum → yellow) -->
+        <mxCell id="1000" value="&lt;i&gt;«enumeration»&lt;/i&gt;&lt;br&gt;&lt;b&gt;CareerStatusEnum&lt;/b&gt;" style="swimlane;align=center;startSize=40;fillColor=#fff2cc;strokeColor=#d6b656;html=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="568" width="220" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="1001" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="1000">
+          <mxGeometry y="40" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="1002" value="ACTIVE" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;overflow=hidden;rotatable=0;" vertex="1" parent="1000">
+          <mxGeometry y="50" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1003" value="RESERVE" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;overflow=hidden;rotatable=0;" vertex="1" parent="1000">
+          <mxGeometry y="74" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1004" value="RETIRED" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;overflow=hidden;rotatable=0;" vertex="1" parent="1000">
+          <mxGeometry y="98" width="220" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- RaceResult  col3 row3 -->
+        <mxCell id="1100" value="&lt;i&gt;«association class»&lt;/i&gt;&lt;br&gt;&lt;b&gt;RaceResult&lt;/b&gt;" style="swimlane;align=center;startSize=40;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="568" width="220" height="194" as="geometry" />
+        </mxCell>
+        <mxCell id="1101" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="1100">
+          <mxGeometry y="40" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="1102" value="+ startingGrid : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1100">
+          <mxGeometry y="50" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1103" value="+ finishPosition : Integer [0..1]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1100">
+          <mxGeometry y="74" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1104" value="+ dnfReason : String [0..1]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1100">
+          <mxGeometry y="98" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1105" value="+ pointsScored : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1100">
+          <mxGeometry y="122" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1106" value="+ fastestLap : Boolean" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1100">
+          <mxGeometry y="146" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1107" value="{finishPosition XOR dnfReason}" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=9;fontStyle=2;overflow=hidden;rotatable=0;" vertex="1" parent="1100">
+          <mxGeometry y="170" width="220" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- QualifyingResult  col4 row3 -->
+        <mxCell id="1200" value="&lt;i&gt;«association class»&lt;/i&gt;&lt;br&gt;&lt;b&gt;QualifyingResult&lt;/b&gt;" style="swimlane;align=center;startSize=40;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="740" y="568" width="220" height="146" as="geometry" />
+        </mxCell>
+        <mxCell id="1201" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="1200">
+          <mxGeometry y="40" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="1202" value="+ q1Time : Duration [0..1]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1200">
+          <mxGeometry y="50" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1203" value="+ q2Time : Duration [0..1]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1200">
+          <mxGeometry y="74" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1204" value="+ q3Time : Duration [0..1]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1200">
+          <mxGeometry y="98" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1205" value="+ finalPosition : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1200">
+          <mxGeometry y="122" width="220" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ═══════════════════════════════ ROW 4 ═══════════════════════════════ -->
+        <!-- row4 y=812: 568+194+50 -->
+
+        <!-- PitStop  col1 row4 -->
+        <mxCell id="1300" value="PitStop" style="swimlane;fontStyle=1;align=center;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="20" y="812" width="220" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="1301" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="1300">
+          <mxGeometry y="26" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="1302" value="+ lap : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1300">
+          <mxGeometry y="36" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1303" value="+ durationSeconds : Real" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1300">
+          <mxGeometry y="60" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1304" value="+ tireCompound : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1300">
+          <mxGeometry y="84" width="220" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Contract  col2 row4 -->
+        <mxCell id="1400" value="&lt;i&gt;«association class»&lt;/i&gt;&lt;br&gt;&lt;b&gt;Contract&lt;/b&gt;" style="swimlane;align=center;startSize=40;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="812" width="220" height="156" as="geometry" />
+        </mxCell>
+        <mxCell id="1401" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="1400">
+          <mxGeometry y="40" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="1402" value="+ startSeason : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1400">
+          <mxGeometry y="50" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1403" value="+ endSeason : Integer [0..1]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1400">
+          <mxGeometry y="74" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1404" value="+ annualSalaryUSD : Real" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1400">
+          <mxGeometry y="98" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1405" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="1400">
+          <mxGeometry y="122" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="1406" value="+ /isActive : Boolean" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1400">
+          <mxGeometry y="132" width="220" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- DriverStanding  col3 row4 -->
+        <mxCell id="1500" value="&lt;i&gt;«association class»&lt;/i&gt;&lt;br&gt;&lt;b&gt;DriverStanding&lt;/b&gt;" style="swimlane;align=center;startSize=40;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="812" width="220" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="1501" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="1500">
+          <mxGeometry y="40" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="1502" value="+ totalPoints : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1500">
+          <mxGeometry y="50" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1503" value="+ finalPosition : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1500">
+          <mxGeometry y="74" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1504" value="+ wins : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1500">
+          <mxGeometry y="98" width="220" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ConstructorStanding  col4 row4 -->
+        <mxCell id="1600" value="&lt;i&gt;«association class»&lt;/i&gt;&lt;br&gt;&lt;b&gt;ConstructorStanding&lt;/b&gt;" style="swimlane;align=center;startSize=40;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="740" y="812" width="220" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="1601" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingBottom=-1;spacingLeft=3;overflow=hidden;rotatable=0;" vertex="1" parent="1600">
+          <mxGeometry y="40" width="220" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="1602" value="+ totalPoints : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1600">
+          <mxGeometry y="50" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1603" value="+ finalPosition : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1600">
+          <mxGeometry y="74" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="1604" value="+ wins : Integer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;" vertex="1" parent="1600">
+          <mxGeometry y="98" width="220" height="24" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

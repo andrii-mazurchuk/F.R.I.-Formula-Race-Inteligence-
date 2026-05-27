@@ -1,0 +1,77 @@
+@startuml activity_uc11
+title Activity Diagram: UC11 — Compare Driver Performance
+
+skinparam activityBorderColor #444444
+skinparam activityBackgroundColor #FDFDFD
+skinparam activityFontSize 12
+skinparam swimlaneBorderColor #AAAAAA
+
+|Analyst|
+start
+:Navigate to Analytics tab;
+
+|System|
+:Display Analytics tab —
+season selector, driver selectors A and B,
+empty chart area;
+
+|Analyst|
+:Select Season;
+
+|System|
+if (Season has Races?) then (no)
+  :Display "No race data for this season";
+  :Disable driver selectors and chart area;
+  stop
+else (yes)
+  :Query DriverStandings for selected Season;
+  :Populate Driver A and Driver B selectors
+  with drivers who competed that season;
+endif
+
+|Analyst|
+:Select Driver A;
+:Select Driver B;
+
+|System|
+fork
+  :Fetch RaceResults for Driver A
+  in selected Season, ordered by round;
+  :Compute cumulative points per round
+  for Driver A;
+  :Compute grid-to-finish delta per round
+  for Driver A (startingGrid − finishPosition;
+  DNF counts as 0);
+fork again
+  :Fetch RaceResults for Driver B
+  in selected Season, ordered by round;
+  :Compute cumulative points per round
+  for Driver B;
+  :Compute grid-to-finish delta per round
+  for Driver B;
+fork again
+  :Fetch all ConstructorStandings
+  for selected Season;
+  :Sort by totalPoints descending;
+end fork
+
+:Render Points Progression chart
+(line chart — cumulative points vs round,
+one series per driver);
+:Render Grid→Finish Delta chart
+(bar chart — delta per round,
+colour-coded gain / loss);
+:Render Constructor Standings chart
+(horizontal bar — all teams, points);
+
+|Analyst|
+:Change Driver A or Driver B selector;
+
+|System|
+:Recompute all three aggregates
+with new driver selection;
+:Re-render all three charts;
+
+stop
+
+@enduml

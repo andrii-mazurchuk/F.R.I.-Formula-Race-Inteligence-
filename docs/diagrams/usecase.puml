@@ -1,0 +1,83 @@
+@startuml FRi_UseCaseDiagram
+title Use Case Diagram: FRi — Formula Race Intelligence
+
+skinparam actorBorderColor #333333
+skinparam actorBackgroundColor #FAFAFA
+skinparam usecaseBorderColor #336699
+skinparam usecaseBackgroundColor #EAF4FB
+skinparam usecaseFontSize 11
+skinparam rectangleBorderColor #888888
+skinparam rectangleBackgroundColor transparent
+skinparam packageBorderColor #AAAAAA
+skinparam packageBackgroundColor #F8F8F8
+skinparam packageFontSize 11
+skinparam arrowColor #444444
+skinparam shadowing false
+
+left to right direction
+
+actor "Analyst" as A
+
+rectangle "FRi — Formula Race Intelligence" {
+
+  ' ─── Drivers domain ──────────────────────────────────────
+  package "Drivers" {
+    usecase "UC01\nBrowse Drivers" as UC01
+    usecase "UC02\nView Driver\nRace History" as UC02
+    usecase "UC03\nView Driver\nQualifying History" as UC03
+    usecase "UC04\nView Driver\nContracts" as UC04
+  }
+
+  ' ─── Races domain ────────────────────────────────────────
+  package "Races" {
+    usecase "UC05\nBrowse Races\nby Season" as UC05
+    usecase "UC06\nView Race\nResults" as UC06
+    usecase "UC07\nView Qualifying\nResults for a Race" as UC07
+  }
+
+  ' ─── Seasons domain ──────────────────────────────────────
+  package "Seasons" {
+    usecase "UC08\nBrowse Seasons —\nStandings and Calendar" as UC08
+  }
+
+  ' ─── Teams domain ────────────────────────────────────────
+  package "Teams" {
+    usecase "UC09\nBrowse Teams" as UC09
+    usecase "UC10\nView Team\nDriver History" as UC10
+  }
+
+  ' ─── Analytics domain ────────────────────────────────────
+  package "Analytics" {
+    usecase "UC11\nCompare Driver\nPerformance" as UC11
+  }
+
+}
+
+' ─── Actor initiates top-level use cases ─────────────────
+A --> UC01
+A --> UC05
+A --> UC08
+A --> UC09
+A --> UC11
+
+' ─── Include relationships ────────────────────────────────
+UC02 .up.> UC01 : <<include>>
+UC03 .up.> UC01 : <<include>>
+UC04 .up.> UC01 : <<include>>
+
+UC06 .up.> UC05 : <<include>>
+UC07 .up.> UC05 : <<include>>
+
+UC10 .up.> UC09 : <<include>>
+
+UC11 .up.> UC01 : <<include>>
+
+' Note on UC11 non-trivial composition
+note bottom of UC11
+  Uses data from UC02 (Driver Race History)
+  for cumulative points + grid-delta computation.
+  Contains alternative flows for empty seasons
+  and drivers with no race data.
+end note
+
+@enduml
